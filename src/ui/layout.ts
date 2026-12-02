@@ -974,6 +974,8 @@ export function appShellHtml(): string {
           <span class="foot-donate-label">Donate (PLS / PulseChain)</span>
           <code class="foot-donate-addr" id="donate-addr" title="Donation address">${DONATION_ADDRESS}</code>
           <button type="button" class="btn ghost tiny" id="btn-copy-donate" title="Copy donation address">Copy</button>
+          <a class="foot-donate-surveys" href="https://ihelpmaybe.github.io/surveys/">Surveys</a>
+          <a class="foot-donate-surveys" href="https://x.com/StakeHEX5555" target="_blank" rel="noopener noreferrer">X</a>
           <span class="foot-donate-status" id="donate-copy-status" aria-live="polite"></span>
         </p>
       </footer>
