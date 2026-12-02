@@ -122,8 +122,7 @@ import {
   downloadToyMenuPack,
   parseToyMenuPack,
 } from '../utils/toyMenuPack'
-import { APP_NAME, APP_SLUG, DONATION_ADDRESS } from '../version'
-import { resolveDonationAddress } from '../donate'
+import { APP_NAME, APP_SLUG } from '../version'
 
 export type TipMenuStudioCtx = {
   $: <T extends HTMLElement>(id: string) => T
@@ -3334,45 +3333,7 @@ export function createTipMenuStudio(ctx: TipMenuStudioCtx) {
       }, 0)
     })
     onBackdropDismiss($('export-need-wallet-modal'), closeNeedWalletPopup)
-    let liveDonateAddr = DONATION_ADDRESS
-    const donateCode = $('donate-addr')
-    void resolveDonationAddress(DONATION_ADDRESS).then((addr) => {
-      liveDonateAddr = addr
-      if (donateCode) {
-        donateCode.textContent = addr
-        donateCode.setAttribute('title', addr)
-      }
-    })
-    $('btn-copy-donate').addEventListener('click', () => {
-      const status = $('donate-copy-status')
-      const done = (ok: boolean) => {
-        status.textContent = ok ? 'Copied' : 'Copy failed'
-        window.setTimeout(() => {
-          status.textContent = ''
-        }, 1600)
-      }
-      void (async () => {
-        try {
-          await navigator.clipboard.writeText(liveDonateAddr)
-          done(true)
-        } catch {
-          try {
-            const ta = document.createElement('textarea')
-            ta.value = liveDonateAddr
-            ta.setAttribute('readonly', '')
-            ta.style.position = 'fixed'
-            ta.style.left = '-9999px'
-            document.body.append(ta)
-            ta.select()
-            const ok = document.execCommand('copy')
-            ta.remove()
-            done(ok)
-          } catch {
-            done(false)
-          }
-        }
-      })()
-    })
+    // Tip / Hub / Surveys / X live in shared hub footer (#ihmb-footer).
     onBackdropDismiss($('pattern-catalog'), closePatternCatalog)
     $('pattern-catalog-search').addEventListener('input', () =>
       paintCatalogBrowser(),

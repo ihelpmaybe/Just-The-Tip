@@ -1,4 +1,4 @@
-import { APP_LOGO, APP_NAME, APP_VERSION, DONATION_ADDRESS } from '../version'
+import { APP_LOGO, APP_NAME, APP_VERSION } from '../version'
 import { streamTipAlertPageHtml } from '../overlay'
 import { LOVENSE_CONNECT_DOWNLOAD_URL } from '../device/lovense'
 
@@ -970,14 +970,7 @@ export function appShellHtml(): string {
         <p>
           v${APP_VERSION} · local only · no private keys.
         </p>
-        <p class="foot-donate">
-          <span class="foot-donate-label">Donate (PLS / PulseChain)</span>
-          <code class="foot-donate-addr" id="donate-addr" title="Donation address">${DONATION_ADDRESS}</code>
-          <button type="button" class="btn ghost tiny" id="btn-copy-donate" title="Copy donation address">Copy</button>
-          <a class="foot-donate-surveys" href="https://ihelpmaybe.github.io/surveys/">Surveys</a>
-          <a class="foot-donate-surveys" href="https://x.com/StakeHEX5555" target="_blank" rel="noopener noreferrer">X</a>
-          <span class="foot-donate-status" id="donate-copy-status" aria-live="polite"></span>
-        </p>
+        <div id="ihmb-footer"></div>
       </footer>
     </div>
 
