@@ -8,7 +8,7 @@ import {
   type ChannelNeed,
   type ToyFamily,
 } from './patternFit'
-import type { PatternDef, StepMotorCode } from './patterns'
+import type { PatternDef, StepMotorCode } from './patterns/patternTypes'
 
 function resolveNeeds(p: PatternDef): ChannelNeed[] {
   if (Array.isArray(p.needs)) return normalizeNeeds(p.needs)
