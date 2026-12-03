@@ -16,6 +16,7 @@ import {
 import { activeBridges } from './chain/bridges'
 import { activeChainLogs } from './chain/chainLogs'
 import { createWatchSession, stoppedWatchStatus } from './app/watchSession'
+import { buildStreamMenuOffers } from './app/streamMenuOffers'
 import { createTipPipeline } from './app/tipPipeline'
 import { createTipMenuStudio } from './app/tipMenuStudio'
 import { createWalletsUi } from './app/walletsUi'
@@ -65,8 +66,6 @@ import {
   pageFromHash,
   type PageView,
 } from './ui/navigation'
-import { vizStepsForPattern, patternBarsSvgString } from './ui/patternViz'
-import { shortToyLabel } from './utils/toySilhouettes'
 import { paintToyCard } from './ui/toys'
 import {
   identityKeysForToy,
@@ -77,10 +76,7 @@ import {
   PATTERNS,
 } from './utils/patterns'
 import {
-  applyUniqueSkuAmounts,
   enabledPatterns,
-  patternsForToyMenu,
-  patternToyPrice,
   sampleSimTipJob,
   ladderSimTipJobs,
   testSimTipJobs,
@@ -94,8 +90,6 @@ import {
   savedToysEqual,
   isPersistedHardwareToy,
 } from './utils/tipFilterToys'
-import { fanSafeCreatorWalletUri } from './utils/fanQr'
-import { tryBuildTipPaymentUri } from './utils/eip681'
 import { agentDbg } from './debugAgentLog'
 import {
   mountStreamTipAlert,
@@ -107,9 +101,6 @@ import {
   defaultOverlayMenuStyle,
   pushOverlayQr,
   pushOverlayLadder,
-  OVERLAY_MENU_OFFER_LIMIT,
-  takeOverlayMenuOffersEvenly,
-  type OverlayMenuOffer,
 } from './overlay'
 
 type FeedItem = PaymentLogItem
@@ -379,7 +370,7 @@ export function mountApp(root: HTMLElement) {
     getReceiveAddress: () => state.receive || '',
     getDryRun: () => false,
     getChainSymbol: () => tipMenuUnitSymbol(),
-    getMenuOffers: () => buildStreamMenuOffers(),
+    getMenuOffers: () => streamMenuOffers(),
     isPageActive: () => view === 'obs',
   })
 
@@ -553,146 +544,20 @@ export function mountApp(root: HTMLElement) {
     return chain.symbol
   }
 
-  function formatOfferAmount(n: number): string {
-    if (!Number.isFinite(n)) return '0'
-    if (n >= 1000) {
-      return n.toLocaleString(undefined, { maximumFractionDigits: 0 })
-    }
-    if (n >= 10) {
-      return n.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    }
-    return n.toLocaleString(undefined, {
-      maximumFractionDigits: 4,
-      minimumFractionDigits: 0,
+  function streamMenuOffers(opts?: { includeMenuViz?: boolean }) {
+    return buildStreamMenuOffers({
+      fitToys: menuFitToys() || [],
+      chainKey: state.chainKey,
+      receive: state.receive,
+      tokenAddress: state.tokenAddress,
+      tokenDecimals: state.tokenDecimals,
+      disabledPatterns: state.disabledPatterns,
+      featuredPatterns: state.featuredPatterns,
+      patternPrices: state.patternPrices,
+      toyPatternPrices: state.toyPatternPrices,
+      tipUnitSymbol: tipMenuUnitSymbol(),
+      includeMenuViz: opts?.includeMenuViz,
     })
-  }
-
-  type MenuOfferDraft = {
-    id: string
-    sheetKey: string
-    offer: OverlayMenuOffer
-    symbol: string
-    tokenAddress: string
-    decimals: number
-    receive: string
-    chainId: number
-  }
-
-  /** Last-line defense: no two rows on the same toy+coin sheet share an amount. */
-  function finalizeUniqueMenuOffers(drafts: MenuOfferDraft[]): OverlayMenuOffer[] {
-    const bySheet = new Map<string, MenuOfferDraft[]>()
-    for (const draft of drafts) {
-      const row = bySheet.get(draft.sheetKey) || []
-      row.push(draft)
-      bySheet.set(draft.sheetKey, row)
-    }
-    const out: OverlayMenuOffer[] = []
-    for (const row of bySheet.values()) {
-      const unique = applyUniqueSkuAmounts(
-        row.map((draft) => ({ id: draft.id, amount: draft.offer.amount })),
-      )
-      const amountById = new Map(unique.map((entry) => [entry.id, entry.amount]))
-      for (const draft of row) {
-        const amount = amountById.get(draft.id) ?? draft.offer.amount
-        const rawUri =
-          draft.receive && isAddress(draft.receive)
-            ? tryBuildTipPaymentUri({
-                receiveAddress: draft.receive,
-                amountHuman: amount,
-                chainId: draft.chainId,
-                decimals: draft.decimals,
-                tokenAddress: draft.tokenAddress || null,
-              })
-            : null
-        const paymentUri =
-          rawUri && draft.receive
-            ? fanSafeCreatorWalletUri(rawUri, draft.receive)
-            : undefined
-        out.push({
-          ...draft.offer,
-          amount,
-          amountLabel: `${formatOfferAmount(amount)} ${draft.symbol}`,
-          paymentUri,
-        })
-      }
-    }
-    return out
-  }
-
-  /**
-   * Snapshot of tip-menu patterns for OBS (carousel + tip-menu overlay).
-   * Amounts always match Tip Menu Studio cards (`patternToyPrice`) — never the
-   * coin-reward CSV USD→token conversion (that is for inbound tip matching only).
-   */
-  function buildStreamMenuOffers(opts?: { includeMenuViz?: boolean }): OverlayMenuOffer[] {
-    const includeMenuViz = opts?.includeMenuViz !== false
-    const fitToys = menuFitToys() || []
-    if (!fitToys.length) return []
-    const chain = CHAINS[state.chainKey]
-    const receive = state.receive.trim()
-    const tokenRaw = state.tokenAddress.trim()
-    const tokenOk = Boolean(tokenRaw && isAddress(tokenRaw))
-    const decimals = tokenOk
-      ? Math.max(0, Math.round(Number(state.tokenDecimals) || 18))
-      : Math.max(0, Math.round(chain.chain.nativeCurrency.decimals ?? 18))
-    const drafts: MenuOfferDraft[] = []
-    for (const toy of fitToys) {
-      const toyLabel = shortToyLabel(toy.name || '', toy.toyType, toy.id)
-      const menu = patternsForToyMenu(toy, {
-        disabled: state.disabledPatterns,
-        featured: state.featuredPatterns,
-        includeDisabled: false,
-      })
-      for (const p of menu) {
-        const strengths = includeMenuViz ? vizStepsForPattern(p) : undefined
-        const price = patternToyPrice(
-          p.id,
-          state.patternPrices,
-          state.toyPatternPrices,
-          toy.id,
-        )
-        // EIP-681 / QR require a positive amount — skip dust zeros.
-        if (!Number.isFinite(price) || price <= 0) continue
-        const symbol = tipMenuUnitSymbol()
-        const tokenKey = tokenOk ? tokenRaw.toLowerCase() : 'native'
-        const sheetKey = `${toyLabel}|${tokenKey}`
-        const offer: OverlayMenuOffer = {
-          name: p.name,
-          amount: price,
-          amountLabel: `${formatOfferAmount(price)} ${symbol}`,
-          note: toyLabel,
-          blurb: String(p.blurb || '').trim() || undefined,
-          featured: state.featuredPatterns.includes(p.id),
-          strengths,
-          barsSvg: strengths
-            ? patternBarsSvgString(strengths, { w: 720, h: 64, quality: 'hd' })
-            : undefined,
-        }
-        drafts.push({
-          id: `${sheetKey}|${p.id}`,
-          sheetKey,
-          offer,
-          symbol,
-          tokenAddress: tokenOk ? tokenRaw : '',
-          decimals,
-          receive,
-          chainId: chain.chain.id,
-        })
-      }
-    }
-    const pool = finalizeUniqueMenuOffers(drafts)
-    pool.sort(
-      (a, b) =>
-        Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-        a.amount - b.amount ||
-        (a.note || '').localeCompare(b.note || '') ||
-        a.name.localeCompare(b.name),
-    )
-    return takeOverlayMenuOffersEvenly(
-      pool,
-      (row) => row.note || '',
-      OVERLAY_MENU_OFFER_LIMIT,
-    )
   }
 
   let menuOfferPushTimer = 0
@@ -710,14 +575,14 @@ export function mountApp(root: HTMLElement) {
         baseQr.slides.menu !== false || baseQr.slides.qr !== false
       const q = normalizeOverlayQr({
         ...baseQr,
-        menuOffers: needMenuOffers ? buildStreamMenuOffers() : [],
+        menuOffers: needMenuOffers ? streamMenuOffers() : [],
         menuSymbol: tipMenuUnitSymbol(),
       })
       overlayPushHeavy = true
       // Keep settings lean (no bars SVG); hub gets the full payload via push.
       state.overlayQr = normalizeOverlayQr({ ...q, menuOffers: [] })
       void pushOverlayQr(q)
-      void pushOverlayLadder(buildStreamMenuOffers({ includeMenuViz: false }))
+      void pushOverlayLadder(streamMenuOffers({ includeMenuViz: false }))
     }, delay)
   }
 
