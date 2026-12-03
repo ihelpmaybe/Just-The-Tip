@@ -1,18 +1,10 @@
 /* Static tip menu site — loads pack.json; optional remote check only if checkUrl set */
+/* Requires pack-format.js first when loaded as a script. */
 
 (function () {
   "use strict";
 
-  const PULSE_CHAIN = {
-    chainId: "0x171",
-    chainName: "PulseChain",
-    nativeCurrency: { name: "Pulse", symbol: "PLS", decimals: 18 },
-    rpcUrls: [
-      "https://rpc.pulsechain.com",
-      "https://pulsechain-rpc.publicnode.com",
-    ],
-    blockExplorerUrls: ["https://scan.pulsechain.com"],
-  };
+  const PULSE_CHAIN = TipMenuPackFormat.PULSE_CHAIN;
 
   function $(id) {
     return document.getElementById(id);
@@ -118,19 +110,9 @@
     text(els.warn, msg);
   }
 
-  function formatUsd(u) {
-    if (u == null || !Number.isFinite(Number(u))) return "";
-    const n = Number(u);
-    if (n >= 10) return "$" + (Math.round(n * 10) / 10).toFixed(1);
-    return "$" + (Math.round(n * 100) / 100).toFixed(2);
-  }
+  const formatUsd = TipMenuPackFormat.formatUsd;
 
-  function formatPls(p) {
-    const n = Number(p);
-    if (!Number.isFinite(n)) return String(p || "");
-    if (n >= 1000) return Math.round(n).toLocaleString();
-    return String(n);
-  }
+  const formatPls = TipMenuPackFormat.formatPls;
 
   function priceHeadline(it) {
     const usd = formatUsd(it.priceUsd);
@@ -150,12 +132,7 @@
     };
   }
 
-  function outcomeLine(it) {
-    const bits = ["She feels this"];
-    if (it.timeSec != null) bits.push(it.timeSec + "s");
-    if (it.strokes != null) bits.push(it.strokes + " strokes");
-    return bits.join(" · ");
-  }
+  const outcomeLine = TipMenuPackFormat.outcomeLine;
 
   /** Exact amount customers must send (host matches tips by amount). */
   function exactTipText(it) {
@@ -199,9 +176,7 @@
     });
   }
 
-  function isStableTok(sym) {
-    return /^(E?DAI|E?USDC|E?USDT|USDC|USDT|DAI)$/.test(String(sym || "").toUpperCase());
-  }
+  const isStableTok = TipMenuPackFormat.isStableTok;
 
   function selectedToken() {
     if (!els.tipToken) return { kind: "native", symbol: pack.nativeSymbol || "PLS" };
@@ -223,34 +198,7 @@
     return String(it.price);
   }
 
-  function buildWaveSvg(steps, w, h) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-    svg.setAttribute("class", "pattern-wave");
-    const arr = steps && steps.length ? steps : [3, 5, 4];
-    const n = arr.length;
-    const padY = 4;
-    const gap = 2;
-    const barW = Math.max(2, (w - gap * (n - 1)) / n);
-    const maxI = 8;
-    for (let i = 0; i < n; i++) {
-      const v = Math.max(0, Math.min(maxI, Number(arr[i]) || 0));
-      const barH = ((h - padY * 2) * v) / maxI;
-      const x = i * (barW + gap);
-      const y = h - padY - barH;
-      const rect = document.createElementNS(ns, "rect");
-      rect.setAttribute("x", x.toFixed(2));
-      rect.setAttribute("y", y.toFixed(2));
-      rect.setAttribute("width", barW.toFixed(2));
-      rect.setAttribute("height", Math.max(1, barH).toFixed(2));
-      rect.setAttribute("rx", "1.5");
-      rect.setAttribute("class", "pattern-bar");
-      rect.dataset.i = String(i);
-      svg.appendChild(rect);
-    }
-    return svg;
-  }
+  const buildWaveSvg = TipMenuPackFormat.buildWaveSvg;
 
   function stopViz() {
     if (vizRaf) cancelAnimationFrame(vizRaf);
@@ -778,18 +726,7 @@
     }
   }
 
-  function humanToWeiHex(human, decimals) {
-    const s = String(human || "0").trim();
-    if (!/^\d+(\.\d+)?$/.test(s)) throw new Error("Invalid amount");
-    const parts = s.split(".");
-    const whole = parts[0] || "0";
-    let frac = parts[1] || "";
-    if (frac.length > decimals) frac = frac.slice(0, decimals);
-    while (frac.length < decimals) frac += "0";
-    const raw = (whole + frac).replace(/^0+(?=\d)/, "") || "0";
-    let bi = BigInt(raw);
-    return "0x" + bi.toString(16);
-  }
+  const humanToWeiHex = TipMenuPackFormat.humanToWeiHex;
 
   async function sendTip() {
     if (!payAllowed || !freshnessOk) {
