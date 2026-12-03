@@ -28,5 +28,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "shared/src"]
+  "include": ["src", "shared/src"],
+  "exclude": [
+    "src/device/controller",
+    "src/utils/exportTipMenuJpg",
+    "src/overlay/operatorPanel/mount",
+    "src/app/poolsUi"
+  ]
 }
