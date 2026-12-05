@@ -19,6 +19,7 @@ import {
 import type { PoolsUiContext } from './types'
 import { mountBridgeLogUi } from './bridgeLogUi'
 import { createPoolRuleEditor } from './ruleEditor'
+import { appendFieldLabel } from '../../ui/labelSpan'
 
 export function createPoolsUi(ctx: PoolsUiContext) {
   /** Which pool row has the alert/edit panel open (by address). */
@@ -233,7 +234,7 @@ export function createPoolsUi(ctx: PoolsUiContext) {
 
         const buzzMin = document.createElement('label')
         buzzMin.className = 'field narrow'
-        buzzMin.innerHTML = '<span>Scan min</span>'
+        appendFieldLabel(buzzMin, 'Scan min')
         const buzzInput = document.createElement('input')
         buzzInput.type = 'number'
         buzzInput.min = '0'
@@ -250,7 +251,7 @@ export function createPoolsUi(ctx: PoolsUiContext) {
 
         const sideField = document.createElement('label')
         sideField.className = 'field'
-        sideField.innerHTML = '<span>Side</span>'
+        appendFieldLabel(sideField, 'Side')
         const sideSel = document.createElement('select')
         for (const [value, label] of [
           ['all', 'All swaps'],
@@ -282,7 +283,7 @@ export function createPoolsUi(ctx: PoolsUiContext) {
 
         const obsMin = document.createElement('label')
         obsMin.className = 'field narrow'
-        obsMin.innerHTML = '<span>OBS min</span>'
+        appendFieldLabel(obsMin, 'OBS min')
         const obsMinInput = document.createElement('input')
         obsMinInput.type = 'number'
         obsMinInput.min = '0'

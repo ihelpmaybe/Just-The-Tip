@@ -12,6 +12,7 @@ import {
 } from '../../chain/chainLogs'
 import type { PoolBuzzRule } from '../../chain/pools'
 import type { PoolsUiContext } from './types'
+import { appendFieldLabel } from '../../ui/labelSpan'
 
 export type PoolUiState = {
   editingAddress: string | null
@@ -134,7 +135,7 @@ export function mountBridgeLogUi(ui: PoolUiHooks) {
     obsTick.append(obsSpan, obsCheck)
     const obsMin = document.createElement('label')
     obsMin.className = 'field narrow'
-    obsMin.innerHTML = '<span>OBS min</span>'
+    appendFieldLabel(obsMin, 'OBS min')
     const obsMinInput = document.createElement('input')
     obsMinInput.type = 'number'
     obsMinInput.min = '0'
@@ -169,7 +170,7 @@ export function mountBridgeLogUi(ui: PoolUiHooks) {
         panel.className = 'pool-alert-panel'
         const minField = document.createElement('label')
         minField.className = 'field narrow'
-        minField.innerHTML = '<span>Scan min</span>'
+        appendFieldLabel(minField, 'Scan min')
         const minInput = document.createElement('input')
         minInput.type = 'number'
         minInput.min = '0'
@@ -184,7 +185,7 @@ export function mountBridgeLogUi(ui: PoolUiHooks) {
         minField.append(minInput)
         const dirField = document.createElement('label')
         dirField.className = 'field'
-        dirField.innerHTML = '<span>Direction</span>'
+        appendFieldLabel(dirField, 'Direction')
         const dirSel = document.createElement('select')
         for (const [value, label] of [
           ['both', 'In and out'],
@@ -276,7 +277,7 @@ export function mountBridgeLogUi(ui: PoolUiHooks) {
         panel.className = 'pool-alert-panel'
         const minField = document.createElement('label')
         minField.className = 'field narrow'
-        minField.innerHTML = '<span>Scan min</span>'
+        appendFieldLabel(minField, 'Scan min')
         const minInput = document.createElement('input')
         minInput.type = 'number'
         minInput.min = '0'
