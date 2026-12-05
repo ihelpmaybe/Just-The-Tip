@@ -12,10 +12,18 @@ export function tipScript(cfgJson: string): string {
 
   if (isFile && fileWarn) fileWarn.hidden = false;
 
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function showToast(msg, kind) {
     if (!toast) return;
     toast.className = 'show' + (kind ? ' ' + kind : '');
-    toast.innerHTML = msg;
+    toast.textContent = String(msg == null ? '' : msg);
   }
 
   function tipUnitLabel() {
@@ -57,10 +65,14 @@ export function tipScript(cfgJson: string): string {
   function setPayUriDisplay(uri) {
     if (!payUriDisplay) return;
     if (!uri) {
-      payUriDisplay.innerHTML = '';
+      payUriDisplay.textContent = '';
       return;
     }
-    payUriDisplay.innerHTML = 'EIP-681: <code>' + uri.replace(/</g, '') + '</code>';
+    payUriDisplay.textContent = '';
+    payUriDisplay.appendChild(document.createTextNode('EIP-681: '));
+    var code = document.createElement('code');
+    code.textContent = String(uri);
+    payUriDisplay.appendChild(code);
   }
 
   function copyText(text) {
@@ -109,11 +121,11 @@ export function tipScript(cfgJson: string): string {
     if (selectedEl) {
       selectedEl.innerHTML =
         'Pay <strong>' +
-        (amount || '') +
+        esc(amount || '') +
         ' ' +
-        tipUnitLabel() +
+        esc(tipUnitLabel()) +
         '</strong> for “' +
-        name +
+        esc(name) +
         '” — same EIP-681 as the QR (token, amount, network).';
     }
     if (isFile) {
