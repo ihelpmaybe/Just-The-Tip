@@ -136,7 +136,9 @@ export function paintPatternCatalog(
     const title = document.createElement('button')
     title.type = 'button'
     title.className = 'pattern-catalog-title'
-    title.innerHTML = `<strong>${p.name}</strong>`
+    const titleStrong = document.createElement('strong')
+    titleStrong.textContent = p.name
+    title.replaceChildren(titleStrong)
     title.title = 'Set as selected default pattern'
     title.addEventListener('click', () => handlers.onSelect(p.id))
 
