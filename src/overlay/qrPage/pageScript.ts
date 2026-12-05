@@ -19,8 +19,17 @@ export function overlayQrPageScript(brandFallback: string): string {
         .replace(/"/g, '&quot;')
     }
 
+    function safeBarsSvg(raw) {
+      var s = String(raw || '')
+      if (s.indexOf('<svg') !== 0) return ''
+      if (s.indexOf('</svg>') < 0) return ''
+      if (/<\\/?script\\b|on\\w+\\s*=|javascript:/i.test(s)) return ''
+      return s.slice(0, 8000)
+    }
+
     function offerVizHtml(row, tall) {
-      if (row && row.barsSvg && String(row.barsSvg).indexOf('<svg') === 0) return row.barsSvg
+      var safeSvg = row && row.barsSvg ? safeBarsSvg(row.barsSvg) : ''
+      if (safeSvg) return safeSvg
       var steps = (row && row.strengths) || []
       var hd = !!tall
       var w = hd ? 720 : 180
