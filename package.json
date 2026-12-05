@@ -51,21 +51,21 @@
     "smoke:vicious": "npm run verify:wallets && npm run smoke:wallets"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
-    "@types/qrcode": "^1.5.6",
-    "playwright": "^1.62.1",
-    "electron": "^39.2.7",
-    "electron-builder": "^26.0.12",
-    "esbuild": "^0.25.9",
-    "tsx": "^4.20.5",
-    "typescript": "~6.0.2",
-    "vite": "^8.2.0"
+    "@types/node": "26.2.0",
+    "@types/qrcode": "1.5.6",
+    "playwright": "1.62.1",
+    "electron": "39.8.10",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.25.12",
+    "tsx": "4.23.11",
+    "typescript": "6.0.3",
+    "vite": "8.2.1"
   },
   "dependencies": {
     "@pulsefans/domain": "file:./shared",
-    "buttplug": "^5.0.1",
-    "qrcode": "^1.5.4",
-    "viem": "^2.55.11"
+    "buttplug": "5.0.1",
+    "qrcode": "1.5.4",
+    "viem": "2.55.11"
   },
   "main": "desktop/main.mjs",
   "build": {
