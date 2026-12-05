@@ -6,6 +6,7 @@ import {
 } from '../../chain/pools'
 import { shortToyLabel } from '../../utils/toySilhouettes'
 import type { PoolsUiContext } from './types'
+import { appendFieldLabel } from '../../ui/labelSpan'
 
   const RULE_SIDES: ReadonlyArray<readonly [PoolSide, string]> = [
     ['all', 'All'],
@@ -94,7 +95,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const sideField = document.createElement('label')
       sideField.className = 'field narrow'
-      sideField.innerHTML = '<span>Side</span>'
+      appendFieldLabel(sideField, 'Side')
       const sideSel = document.createElement('select')
       for (const [value, label] of RULE_SIDES) {
         const opt = document.createElement('option')
@@ -112,7 +113,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const amountField = document.createElement('label')
       amountField.className = 'field narrow'
-      amountField.innerHTML = '<span>Amount ≥</span>'
+      appendFieldLabel(amountField, 'Amount ≥')
       const amountInput = document.createElement('input')
       amountInput.type = 'number'
       amountInput.min = '0'
@@ -128,7 +129,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const patternField = document.createElement('label')
       patternField.className = 'field'
-      patternField.innerHTML = '<span>Function</span>'
+      appendFieldLabel(patternField, 'Function')
       const patternSel = document.createElement('select')
       const auto = document.createElement('option')
       auto.value = ''
@@ -155,7 +156,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const multField = document.createElement('label')
       multField.className = 'field narrow'
-      multField.innerHTML = '<span>Multiples</span>'
+      appendFieldLabel(multField, 'Multiples')
       const multInput = document.createElement('input')
       multInput.type = 'number'
       multInput.min = '1'
@@ -289,7 +290,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
       row.className = 'pool-rule-row'
       const sideField = document.createElement('label')
       sideField.className = 'field narrow'
-      sideField.innerHTML = '<span>Side</span>'
+      appendFieldLabel(sideField, 'Side')
       const sideSel = document.createElement('select')
       for (const [value, label] of RULE_SIDES) {
         const opt = document.createElement('option')
@@ -307,7 +308,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const amountField = document.createElement('label')
       amountField.className = 'field narrow'
-      amountField.innerHTML = '<span>Amount ≥</span>'
+      appendFieldLabel(amountField, 'Amount ≥')
       const amountInput = document.createElement('input')
       amountInput.type = 'number'
       amountInput.min = '0'
@@ -326,7 +327,7 @@ export function createPoolRuleEditor(deps: PoolRuleEditorDeps) {
 
       const patternField = document.createElement('label')
       patternField.className = 'field'
-      patternField.innerHTML = '<span>Function</span>'
+      appendFieldLabel(patternField, 'Function')
       const patternSel = document.createElement('select')
       const auto = document.createElement('option')
       auto.value = ''
