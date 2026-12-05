@@ -464,7 +464,9 @@ export function paintPatternList(
     const pick = document.createElement('button')
     pick.type = 'button'
     pick.className = 'pattern-card-pick'
-    pick.innerHTML = `<strong>${p.name}</strong>`
+    const pickStrong = document.createElement('strong')
+    pickStrong.textContent = p.name
+    pick.replaceChildren(pickStrong)
     pick.addEventListener('click', () => {
       if (paintMode) {
         handlers.onPaintPattern!(p.id)

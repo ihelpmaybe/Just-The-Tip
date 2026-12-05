@@ -11,7 +11,7 @@ import {
   type PaymentLogItem,
 } from '../state/paymentsLog'
 import type { Saved } from '../state/settings'
-import { short } from '../ui/dom'
+import { escapeHtml, short } from '../ui/dom'
 
 export type PaymentsFeedContext = {
   $: <T extends HTMLElement>(id: string) => T
@@ -59,9 +59,11 @@ function paymentRowHtml(
   const plan = plans[0] || null
   const explorer =
     CHAINS[ctx.getState().chainKey].chain.blockExplorers?.default.url
-  const link = explorer
-    ? `<a href="${explorer}/tx/${payment.hash}" target="_blank" rel="noreferrer">${short(payment.hash)}</a>`
-    : short(payment.hash)
+  const safeExplorer =
+    explorer && /^https?:\/\//i.test(explorer) ? explorer.replace(/"/g, '') : ''
+  const link = safeExplorer
+    ? `<a href="${escapeHtml(safeExplorer)}/tx/${escapeHtml(payment.hash)}" target="_blank" rel="noreferrer">${escapeHtml(short(payment.hash))}</a>`
+    : escapeHtml(short(payment.hash))
   const kind = poolSwap
     ? `${chainEventFeedKind(payment.eventKind)}${payment.poolLabel ? ` · ${payment.poolLabel}` : ''}${
         payment.poolSide && payment.poolSide !== 'all' ? ` · ${payment.poolSide}` : ''
@@ -92,22 +94,22 @@ function paymentRowHtml(
     poolSwap ? 'feed-pool' : '',
     payment.force ? 'feed-sim' : '',
   ].filter(Boolean)
+  const fromLine = payment.force
+    ? plan?.toyId
+      ? `target ${ctx.resolveToyFeedLabel(plan.toyId, payment.force.toyLabel)}`
+      : 'spoof tip (no linked toy id)'
+    : `from ${short(payment.from)}`
+  const amountLine = `${payment.amount.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${payment.symbol}${paid}`
 
-  return `<li class="${classes.join(' ')}">
+  return `<li class="${escapeHtml(classes.join(' '))}">
     <div class="pay-main">
-      <strong>${payment.amount.toLocaleString(undefined, { maximumFractionDigits: 6 })} ${payment.symbol}${paid}</strong>
-      <span class="muted">${kind} · ${feel}</span>
+      <strong>${escapeHtml(amountLine)}</strong>
+      <span class="muted">${escapeHtml(`${kind} · ${feel}`)}</span>
     </div>
     <div class="pay-meta">
-      <span>${
-        payment.force
-          ? plan?.toyId
-            ? `target ${ctx.resolveToyFeedLabel(plan.toyId, payment.force.toyLabel)}`
-            : 'spoof tip (no linked toy id)'
-          : `from ${short(payment.from)}`
-      }</span>
+      <span>${escapeHtml(fromLine)}</span>
       <span>${link}</span>
-      <span>${new Date(payment.timestamp).toLocaleTimeString()}</span>
+      <span>${escapeHtml(new Date(payment.timestamp).toLocaleTimeString())}</span>
     </div>
   </li>`
 }
