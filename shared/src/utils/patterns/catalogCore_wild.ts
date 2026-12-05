@@ -1,0 +1,160 @@
+/** Auto-split from catalogCore — vibration pattern rows. */
+
+import type { PatternDef } from './patternTypes'
+
+export const CATALOG_WILD_PATTERNS: PatternDef[] = [
+  {
+    "id": "strobe",
+    "name": "Strobe",
+    "blurb": "fast beats \u00b7 high energy",
+    "price": 5000,
+    "tag": "wild",
+    "kind": "pattern",
+    "timeSec": 5,
+    "intervalMs": 200,
+    "strengths": [
+      6,
+      0,
+      7,
+      0,
+      6,
+      0,
+      8,
+      0,
+      6,
+      0,
+      7,
+      0
+    ]
+  },
+  {
+    "id": "chaos",
+    "name": "Chaos",
+    "blurb": "irregular hits \u00b7 no groove",
+    "price": 6500,
+    "tag": "wild",
+    "kind": "pattern",
+    "timeSec": 6,
+    "intervalMs": 240,
+    "strengths": [
+      5,
+      0,
+      8,
+      2,
+      0,
+      7,
+      0,
+      0,
+      6,
+      8,
+      1,
+      0,
+      7,
+      0,
+      8,
+      0
+    ]
+  },
+  {
+    "id": "quake",
+    "name": "Quake",
+    "blurb": "deep rumbles \u00b7 heavy",
+    "price": 8000,
+    "tag": "wild",
+    "kind": "pattern",
+    "timeSec": 6,
+    "intervalMs": 350,
+    "strengths": [
+      5,
+      6,
+      7,
+      8,
+      7,
+      8,
+      6,
+      8,
+      7,
+      5,
+      0
+    ]
+  },
+  {
+    "id": "earthquake",
+    "name": "Earthquake",
+    "blurb": "Lovense preset \u00b7 max roll",
+    "price": 10000,
+    "tag": "wild",
+    "kind": "preset",
+    "timeSec": 7,
+    "intervalMs": 280,
+    "strengths": [
+      4,
+      7,
+      8,
+      6,
+      8,
+      7,
+      8,
+      5,
+      8,
+      7,
+      6,
+      8,
+      5
+    ],
+    "preset": "earthquake"
+  },
+  {
+    "id": "machine",
+    "name": "Machine",
+    "blurb": "industrial thrum",
+    "price": 15000,
+    "tag": "wild",
+    "kind": "pattern",
+    "timeSec": 6,
+    "intervalMs": 180,
+    "strengths": [
+      4,
+      5,
+      4,
+      6,
+      4,
+      5,
+      4,
+      7,
+      4,
+      5,
+      4,
+      6,
+      4,
+      8,
+      0
+    ]
+  },
+  {
+    "id": "tornado",
+    "name": "Tornado",
+    "blurb": "spin up \u00b7 hold \u00b7 unravel",
+    "price": 25000,
+    "tag": "wild",
+    "kind": "pattern",
+    "timeSec": 7,
+    "intervalMs": 280,
+    "strengths": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      8,
+      8,
+      7,
+      6,
+      4,
+      2,
+      0
+    ]
+  }
+]
