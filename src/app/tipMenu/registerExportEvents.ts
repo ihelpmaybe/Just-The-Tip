@@ -1,4 +1,4 @@
-// @ts-nocheck — mechanical peel; behavior matches tipMenuStudio monolith.
+// @ts-nocheck — split from tipMenuStudio; behavior unchanged.
 import { isAddress } from 'viem'
 import { fanSafeCreatorWalletUri } from '../../utils/fanQr'
 import { tryBuildTipPaymentUri } from '../../utils/eip681'

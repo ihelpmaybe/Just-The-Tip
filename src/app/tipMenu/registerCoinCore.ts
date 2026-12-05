@@ -1,4 +1,4 @@
-// @ts-nocheck — mechanical peel; behavior matches tipMenuStudio monolith.
+// @ts-nocheck — split from tipMenuStudio; behavior unchanged.
 import type { TipMenuStudioBag } from './studioState'
 import { registerCoinBoard } from './registerCoinBoard'
 import { registerCoinScale } from './registerCoinScale'
