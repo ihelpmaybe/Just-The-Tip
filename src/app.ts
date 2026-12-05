@@ -103,6 +103,7 @@ export function mountApp(root: HTMLElement) {
     watchUptimeInterval: null,
   }
 
+  // Static trusted chrome only (layout modules). Untrusted feed/overlay strings use escapeHtml.
   root.innerHTML =
     (isPagesShowcase() ? SHOWCASE_BANNER_HTML : '') + appShellHtml()
   if (isPagesShowcase()) {
