@@ -51,15 +51,15 @@
     "smoke:vicious": "npm run verify:wallets && npm run smoke:wallets"
   },
   "devDependencies": {
-    "@types/node": "26.2.0",
+    "@types/node": "26.6.11",
     "@types/qrcode": "1.5.6",
-    "playwright": "1.62.1",
+    "playwright": "1.65.2",
     "electron": "39.8.10",
-    "electron-builder": "26.15.3",
-    "esbuild": "0.25.12",
-    "tsx": "4.23.11",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
-    "vite": "8.2.1"
+    "vite": "8.4.1"
   },
   "dependencies": {
     "@pulsefans/domain": "file:./shared",
