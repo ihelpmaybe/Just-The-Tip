@@ -205,7 +205,7 @@ export function pageMenuHtml(): string {
       </div>
 
         <div id="pattern-catalog" class="pattern-wizard pattern-catalog-modal" hidden>
-          <div class="pattern-wizard-panel pattern-catalog-panel" role="dialog" aria-labelledby="pattern-catalog-title">
+          <div class="pattern-wizard-panel pattern-catalog-panel" role="dialog" aria-modal="true" aria-labelledby="pattern-catalog-title">
             <div class="pattern-catalog-head">
               <h3 id="pattern-catalog-title">Pattern catalog</h3>
               <button type="button" class="btn ghost tiny" id="btn-pattern-catalog-close" aria-label="Close catalog">Close</button>
@@ -296,7 +296,7 @@ export function pageMenuHtml(): string {
         </div>
 
       <p class="err shell-err" id="err" hidden role="alert"></p>
-      <footer class="foot shell-foot">
+      <div class="foot shell-foot">
         <p class="foot-brand-line">
           <img class="foot-mark foot-mark-app" src="${APP_LOGO}" width="36" height="36" alt="" decoding="async" />
           <span>${APP_NAME}</span>
@@ -307,8 +307,8 @@ export function pageMenuHtml(): string {
         <p>
           v${APP_VERSION} · local only · no private keys.
         </p>
-        <div id="ihmb-footer"></div>
-      </footer>
+      </div>
+      <div id="ihmb-footer" data-ihmb-site="just-the-tip"></div>
     </div>
 
   `

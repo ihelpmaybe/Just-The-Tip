@@ -1,5 +1,19 @@
 /* from style.css L4406-5390 */
 
+.btn:focus-visible,
+.btn-header-watch:focus-visible,
+.backend-pick:focus-visible,
+.nav-link:focus-visible,
+.drawer-link:focus-visible,
+.panel-min-btn:focus-visible,
+.token-chip:focus-visible,
+.wallet-item-main:focus-visible,
+.pattern-card:focus-visible,
+.menu-coin-pick:focus-visible {
+  outline: 2px solid var(--ember, #00c8ff);
+  outline-offset: 2px;
+}
+
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;

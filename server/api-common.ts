@@ -1,7 +1,4 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { appendFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import {
   probeLocalIp,
   probeLocalIpRemote,
@@ -13,26 +10,30 @@ import {
   type ToyRow,
 } from './lovense-node.ts'
 
-const AGENT_DEBUG_LOG = resolve(
-  fileURLToPath(new URL('.', import.meta.url)),
-  '../debug-63e21f.log',
-)
+const LOOPBACK_ORIGIN = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i
 
-/** Same-origin sink so browser BLE logs land in the workspace NDJSON file. */
-export function handleAgentDebugPost(body: Record<string, unknown>): void {
-  const payload = {
-    sessionId: '63e21f',
-    hypothesisId: body.hypothesisId || '',
-    location: String(body.location || ''),
-    message: String(body.message || ''),
-    data: body.data && typeof body.data === 'object' ? body.data : {},
-    timestamp: Number(body.timestamp) || Date.now(),
+/** Allow browser CORS only from loopback origins (never *). */
+export function applyLoopbackCors(
+  req: IncomingMessage | undefined,
+  res: ServerResponse,
+): void {
+  const origin = String(req?.headers?.origin || '')
+  if (origin && LOOPBACK_ORIGIN.test(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
   }
-  try {
-    appendFileSync(AGENT_DEBUG_LOG, JSON.stringify(payload) + '\n', 'utf8')
-  } catch {
-    /* packaged installs may not be writable next to the app */
-  }
+}
+
+export function applyLoopbackCorsOptions(
+  req: IncomingMessage,
+  res: ServerResponse,
+  methods = 'POST, OPTIONS',
+): void {
+  res.statusCode = 204
+  applyLoopbackCors(req, res)
+  res.setHeader('Access-Control-Allow-Methods', methods)
+  res.setHeader('Access-Control-Allow-Headers', 'content-type')
+  res.end()
 }
 
 export function readBody(req: IncomingMessage): Promise<string> {
@@ -44,10 +45,15 @@ export function readBody(req: IncomingMessage): Promise<string> {
   })
 }
 
-export function sendJson(res: ServerResponse, status: number, body: unknown) {
+export function sendJson(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  req?: IncomingMessage,
+) {
   res.statusCode = status
   res.setHeader('Content-Type', 'application/json')
-  res.setHeader('Access-Control-Allow-Origin', '*')
+  applyLoopbackCors(req, res)
   res.setHeader('Cache-Control', 'no-store')
   res.end(JSON.stringify(body))
 }
@@ -56,28 +62,30 @@ export function sendJson(res: ServerResponse, status: number, body: unknown) {
 export async function handleLovensePost(
   body: Record<string, unknown>,
   res: ServerResponse,
+  req?: IncomingMessage,
 ): Promise<void> {
   const op = String(body.op || '')
+  const reply = (status: number, payload: unknown) => sendJson(res, status, payload, req)
 
   if (op === 'probe') {
     const localIp = String(body.localIp || body.host || '')
     const mode = String(body.mode || '').toLowerCase()
     const result =
       mode === 'remote' ? await probeLocalIpRemote(localIp) : await probeLocalIp(localIp)
-    sendJson(res, result.ok ? 200 : 502, result)
+    reply(result.ok ? 200 : 502, result)
     return
   }
 
   if (op === 'discover') {
     const result = await discoverConnect()
-    sendJson(res, 200, result)
+    reply(200, result)
     return
   }
 
   if (op === 'vibrate') {
     const base = String(body.base || '')
     if (!base) {
-      sendJson(res, 400, { error: 'base required (call probe first)' })
+      reply(400, { error: 'base required (call probe first)' })
       return
     }
     let intensity = Number(body.intensity)
@@ -86,14 +94,14 @@ export async function handleLovensePost(
     const durationSec = Number(body.durationSec) || 2
     const toys = Array.isArray(body.toys) ? (body.toys as ToyRow[]) : []
     const result = await vibrateOnBase(base, intensity, durationSec, toys)
-    sendJson(res, 200, result)
+    reply(200, result)
     return
   }
 
   if (op === 'channel') {
     const base = String(body.base || '')
     if (!base) {
-      sendJson(res, 400, { error: 'base required (call probe first)' })
+      reply(400, { error: 'base required (call probe first)' })
       return
     }
     let intensity = Number(body.intensity)
@@ -112,9 +120,9 @@ export async function handleLovensePost(
         toys,
         toyId,
       )
-      sendJson(res, 200, result)
+      reply(200, result)
     } catch (e) {
-      sendJson(res, 502, {
+      reply(502, {
         ok: false,
         error: e instanceof Error ? e.message : String(e),
       })
@@ -125,26 +133,26 @@ export async function handleLovensePost(
   if (op === 'stop') {
     const base = String(body.base || '')
     if (!base) {
-      sendJson(res, 400, { error: 'base required' })
+      reply(400, { error: 'base required' })
       return
     }
     const toys = Array.isArray(body.toys) ? (body.toys as ToyRow[]) : []
     await stopOnBase(base, toys)
-    sendJson(res, 200, { ok: true })
+    reply(200, { ok: true })
     return
   }
 
   if (op === 'toys') {
     const base = String(body.base || '')
     if (!base) {
-      sendJson(res, 400, { error: 'base required' })
+      reply(400, { error: 'base required' })
       return
     }
     try {
       const { list, raw } = await getToys(base)
-      sendJson(res, 200, { ok: true, list, raw })
+      reply(200, { ok: true, list, raw })
     } catch (e) {
-      sendJson(res, 502, {
+      reply(502, {
         ok: false,
         error: e instanceof Error ? e.message : String(e),
       })
@@ -152,7 +160,7 @@ export async function handleLovensePost(
     return
   }
 
-  sendJson(res, 400, {
+  reply(400, {
     error: 'unknown op — use probe | discover | vibrate | channel | stop | toys',
   })
 }

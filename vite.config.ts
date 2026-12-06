@@ -8,7 +8,7 @@ import {
   type ViteDevServer,
 } from 'vite'
 import { APP_NAME } from './src/version.ts'
-import { handleLovensePost, handleAgentDebugPost, readBody, sendJson } from './server/api-common.ts'
+import { handleLovensePost, readBody, sendJson, applyLoopbackCors } from './server/api-common.ts'
 import {
   openExternalBrowser,
   sanitizeLocalAppUrl,
@@ -150,7 +150,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/tip') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -181,7 +181,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/pulse') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -207,7 +207,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/ladder') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -233,7 +233,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/style') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -265,7 +265,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/menu-style') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -297,7 +297,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/focus') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -323,7 +323,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly === '/api/overlay/qr') {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -382,7 +382,7 @@ function attachApis(middlewares: Connect.Server) {
     if (pathOnly.startsWith('/api/tip-menu')) {
       if (method === 'OPTIONS') {
         r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
+        applyLoopbackCors(q, r)
         r.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
         r.setHeader('Access-Control-Allow-Headers', 'content-type')
         r.end()
@@ -426,32 +426,6 @@ function attachApis(middlewares: Connect.Server) {
       return
     }
 
-    if (pathOnly === '/api/debug-log') {
-      if (method === 'OPTIONS') {
-        r.statusCode = 204
-        r.setHeader('Access-Control-Allow-Origin', '*')
-        r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-        r.setHeader('Access-Control-Allow-Headers', 'content-type')
-        r.end()
-        return
-      }
-      if (method !== 'POST') {
-        sendJson(r, 405, { error: 'POST only' })
-        return
-      }
-      try {
-        const raw = await readBody(q)
-        const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
-        handleAgentDebugPost(body)
-        sendJson(r, 200, { ok: true })
-      } catch (e) {
-        sendJson(r, 500, {
-          error: e instanceof Error ? e.message : String(e),
-        })
-      }
-      return
-    }
-
     if (!pathOnly.startsWith('/api/lovense')) {
       next()
       return
@@ -459,7 +433,7 @@ function attachApis(middlewares: Connect.Server) {
 
     if (method === 'OPTIONS') {
       r.statusCode = 204
-      r.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(q, r)
       r.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       r.setHeader('Access-Control-Allow-Headers', 'content-type')
       r.end()
@@ -474,7 +448,7 @@ function attachApis(middlewares: Connect.Server) {
     try {
       const raw = await readBody(q)
       const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
-      await handleLovensePost(body, r)
+      await handleLovensePost(body, r, q)
     } catch (e) {
       sendJson(r, 500, {
         error: e instanceof Error ? e.message : String(e),

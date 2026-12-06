@@ -2,7 +2,8 @@
  * Live tip alert hub (SSE) — shared by vite.dev and standalone host.
  * Browser page HTML lives in src/overlay (re-exported).
  */
-import type { ServerResponse } from 'node:http'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { applyLoopbackCors } from './api-common.ts'
 import {
   defaultOverlayStyle,
   normalizeOverlayStyle,
@@ -297,7 +298,6 @@ export function attachOverlaySse(res: ServerResponse) {
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8')
   res.setHeader('Cache-Control', 'no-store, no-cache')
   res.setHeader('Connection', 'keep-alive')
-  res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('X-Accel-Buffering', 'no')
   if (
     typeof (res as ServerResponse & { flushHeaders?: () => void })

@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /overlay
+Disallow: /api/
+
+Sitemap: https://ihelpmaybe.github.io/Just-The-Tip/sitemap.xml
