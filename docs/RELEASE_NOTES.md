@@ -5,7 +5,7 @@
 - Shared + app typecheck
 - Tip ladder / wallet / EIP-681 / pool side-rule / overlay style migration verifies
 - Production build
-- Playwright UI smoke (Go live pools Alert/Suggest UI, Practice dry-run markers, OBS style/QR endpoints)
+- Playwright UI smoke (Go live pools Alert/Suggest UI, OBS style/QR endpoints)
 - Watch start failures no longer clear the error banner (failed pool verification stays visible)
 - Dev + production host both serve `POST /api/open-chrome` / `open-external-browser`
 - Legacy `showPoolLabel: false` migrates to `showPoolAlerts: false`

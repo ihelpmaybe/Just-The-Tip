@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "Just-The-Tip",
+  "name": "Just The Tip",
+  "visit_slug": "just-the-tip",
+  "public": true,
+  "repo": "https://github.com/ihelpmaybe/Just-The-Tip",
+  "faces": [
+    { "role": "hub", "url": "https://ihelpmaybe.github.io/Just-The-Tip/" }
+  ],
+  "health_url": null,
+  "dependabot": true,
+  "package_dirs": ["/", "shared"],
+  "footer": true,
+  "analytics": true,
+  "sealed": false,
+  "notes": "GitHub Pages is showcase-only. Tip-to-buzz runs on the operator PC at http://127.0.0.1:5193/ — never probe loopback from the public internet. Legacy /just-the-tip/ redirects to /Just-The-Tip/."
+}

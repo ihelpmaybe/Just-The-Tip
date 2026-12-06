@@ -48,4 +48,15 @@ for (const name of readdirSync(docs)) {
 
 cpSync(dist, docs, { recursive: true })
 writeFileSync(join(docs, '.nojekyll'), '')
+
+// SEO / remote faces that live at repo root (Vite dist may omit them).
+for (const name of ['robots.txt', 'sitemap.xml', 'og.png', 'remote-aware.json']) {
+  const src = join(root, name)
+  if (existsSync(src)) cpSync(src, join(docs, name))
+}
+for (const name of ['SECURITY.md', 'CONTRIBUTING.md', 'LICENSE', 'README.md']) {
+  const src = join(root, name)
+  if (existsSync(src)) cpSync(src, join(docs, name))
+}
+
 console.log('Pages app → docs/ (base /Just-The-Tip/)')

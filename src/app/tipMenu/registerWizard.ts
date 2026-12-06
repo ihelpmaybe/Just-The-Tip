@@ -1,5 +1,6 @@
 // @ts-nocheck — split from tipMenuStudio; behavior unchanged.
 import { isAddress } from 'viem'
+import { trapFocus } from '../../ui/focusTrap'
 import {
   paintPatternCatalog,
 } from '../../ui/patternCatalog'
@@ -274,10 +275,16 @@ export function registerWizard(studio: TipMenuStudioBag): void {
     }
     studio.paintWizardStrengths()
     studio.$('pattern-wizard').hidden = false
+    if (typeof studio._releaseWizardTrap === 'function') studio._releaseWizardTrap()
+    studio._releaseWizardTrap = trapFocus(studio.$('pattern-wizard'))
     studio.$<HTMLInputElement>('wizard-name').focus()
   }
 
   studio.closePatternWizard = function closePatternWizard() {
+    if (typeof studio._releaseWizardTrap === 'function') {
+      studio._releaseWizardTrap()
+      studio._releaseWizardTrap = null
+    }
     studio.$('pattern-wizard').hidden = true
     studio.setWizardErr(null)
     if (studio.wizardReturnToCatalog) {
@@ -413,10 +420,16 @@ export function registerWizard(studio: TipMenuStudioBag): void {
     studio.fillCatalogToySelect()
     studio.$('pattern-catalog').hidden = false
     studio.paintCatalogBrowser()
+    if (typeof studio._releaseCatalogTrap === 'function') studio._releaseCatalogTrap()
+    studio._releaseCatalogTrap = trapFocus(studio.$('pattern-catalog'))
     studio.$<HTMLInputElement>('pattern-catalog-search').focus()
   }
 
   studio.closePatternCatalog = function closePatternCatalog() {
+    if (typeof studio._releaseCatalogTrap === 'function') {
+      studio._releaseCatalogTrap()
+      studio._releaseCatalogTrap = null
+    }
     studio.$('pattern-catalog').hidden = true
   }
 

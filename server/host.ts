@@ -9,7 +9,7 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { handleLovensePost, handleAgentDebugPost, readBody, sendJson } from './api-common.ts'
+import { handleLovensePost, readBody, sendJson, applyLoopbackCors } from './api-common.ts'
 import {
   openExternalBrowser,
   sanitizeLocalAppUrl,
@@ -230,7 +230,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/tip') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -261,7 +261,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/pulse') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -287,7 +287,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/ladder') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -313,7 +313,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/style') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -345,7 +345,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/menu-style') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -377,7 +377,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/focus') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -403,7 +403,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly === '/api/overlay/qr') {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -462,7 +462,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
   if (pathOnly.startsWith('/api/tip-menu')) {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -506,36 +506,10 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
     return
   }
 
-  if (pathOnly === '/api/debug-log') {
-    if (method === 'OPTIONS') {
-      res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
-      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
-      res.setHeader('Access-Control-Allow-Headers', 'content-type')
-      res.end()
-      return
-    }
-    if (method !== 'POST') {
-      sendJson(res, 405, { error: 'POST only' })
-      return
-    }
-    try {
-      const raw = await readBody(req)
-      const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
-      handleAgentDebugPost(body)
-      sendJson(res, 200, { ok: true })
-    } catch (e) {
-      sendJson(res, 500, {
-        error: e instanceof Error ? e.message : String(e),
-      })
-    }
-    return
-  }
-
   if (pathOnly.startsWith('/api/lovense')) {
     if (method === 'OPTIONS') {
       res.statusCode = 204
-      res.setHeader('Access-Control-Allow-Origin', '*')
+      applyLoopbackCors(req, res)
       res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
       res.setHeader('Access-Control-Allow-Headers', 'content-type')
       res.end()
@@ -548,7 +522,7 @@ export async function startHost(opts: StartHostOpts = {}): Promise<HostHandle> {
     try {
       const raw = await readBody(req)
       const body = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
-      await handleLovensePost(body, res)
+      await handleLovensePost(body, res, req)
     } catch (e) {
       sendJson(res, 500, {
         error: e instanceof Error ? e.message : String(e),

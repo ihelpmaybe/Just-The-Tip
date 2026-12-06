@@ -1,7 +1,7 @@
 /**
  * Vibration patterns from chain-haptic/src/menu.mjs (MENU).
  * Strength steps 0–8. Regenerated: scripts/import-chain-haptic-patterns.mjs
- * Split by tag for maintainability (god peel).
+ * Split by tag for maintainability.
  */
 
 import type { PatternDef } from './patternTypes'

@@ -46,7 +46,7 @@ Shared tip math / watcher: [`shared/`](shared/) (`@pulsefans/domain` — legacy 
 5. Header **Start watching**
 6. Optional: OBS Browser Sources → `/overlay` (tip pop-up) and `/overlay/qr` (QR carousel)
 
-Practice mode logs real tips without motors. Turn it **off** before a live stream.
+To test without waiting for chain: use Home **Test** or Go live **Fake a tip** (both drive motors). Real inbound tips always plan a buzz when watching.
 
 Full gate + live checklist: [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md)
 
@@ -69,7 +69,7 @@ Full gate + live checklist: [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST
 - **Watch** a PulseChain address for native PLS and whitelisted ERC/PRC-20 tips (public RPC).
 - **Tip menu** — coin whitelist, patterns per toy, fan-facing EIP-681 QRs.
 - **Buzz** linked toys (vibe, rotate, air/pump, thrust as the pattern fits).
-- **Practice mode** — real tips log without motors.
+- **Local test** — Home **Test** / Go live **Fake a tip** (motors on; no chain tip required).
 - **OBS** — `/overlay` tip pop-up, optional `/overlay/qr` carousel.
 - **Export** tip menu HTML/JPG from Tip menu → Share.
 
