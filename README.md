@@ -10,6 +10,8 @@ Watch a tip wallet (and optional PulseX pools). When a tip lands, buzz linked to
 **Hub:** [ihelpmaybe.github.io](https://ihelpmaybe.github.io/) · **Source:** this repo  
 GitHub Pages is a peek — tip-to-buzz runs on your PC only.
 
+Burn-desk smoke (2026-12-06): local Cursor weekly-usage soak path exercised against this repo.
+
 Requires **Node 20+** for source builds. Operators can skip Node and use the Windows installer (`npm run dist:win`).
 
 ---
