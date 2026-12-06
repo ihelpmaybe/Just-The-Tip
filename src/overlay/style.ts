@@ -1,4 +1,5 @@
 /** OBS tip-alert look & filters (persisted with operator settings). */
+import { sanitizeCustomHtml } from './sanitizeCustomHtml'
 
 export type OverlayPosition =
   | 'bottom'
@@ -113,7 +114,7 @@ export function normalizeOverlayStyle(raw: unknown): OverlayStyle {
   let poolMin = Number(o.poolMinAmount)
   if (!Number.isFinite(poolMin) || poolMin < 0) poolMin = 0
 
-  const customHtml = clipText(o.customHtml, MAX_HTML)
+  const customHtml = sanitizeCustomHtml(clipText(o.customHtml, MAX_HTML))
   const customCss = clipText(o.customCss, MAX_CSS)
   // Packs / custom windows require the blank shell — never mix with cyan/pink chrome
   const hasCustomWindow = customHtml.trim().length > 0

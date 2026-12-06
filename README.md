@@ -90,6 +90,7 @@ Full gate + live checklist: [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST
 - Public PulseChain RPC reads only — never a seed or private key.
 - Bound to **127.0.0.1** — not a public multi-tenant server.
 - Lovense Connect goes through the local Node bridge, not the browser directly.
+- Windows Setup from `npm run dist:win` is **unsigned** unless you codesign it yourself (SmartScreen may warn).
 
 ---
 
