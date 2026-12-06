@@ -101,7 +101,7 @@ npm run verify:release
 
 That covers typecheck, ladder / wallets / EIP-681 / pools / overlay, production build, and Playwright smoke. It does **not** replace a real toy + real tip pass.
 
-Fake Lovense Connect (optional): [lovense-emu](https://github.com/ihelpmaybe/lovense-emu) — see [`docs/lovense-emulator.md`](docs/lovense-emulator.md).
+Short URL alias (redirect only): [lovense-emu](https://github.com/ihelpmaybe/lovense-emu) → this live app. For a LAN Connect fake, see [`docs/lovense-emulator.md`](docs/lovense-emulator.md).
 
 ---
 
