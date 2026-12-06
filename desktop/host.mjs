@@ -17,10 +17,6 @@ var __esm = (fn, res) => function __init() {
 var __commonJS = (cb, mod) => function __require2() {
   return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
 };
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (let key of __getOwnPropNames(from))
@@ -37,53 +33,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
   mod
 ));
-
-// server/debugSessionLog.ts
-var debugSessionLog_exports = {};
-__export(debugSessionLog_exports, {
-  agentLog: () => agentLog
-});
-import { appendFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-function agentLog(location2, message, data = {}, hypothesisId = "", runId = "emu-session") {
-  const payload = {
-    sessionId: SESSION,
-    location: location2,
-    message,
-    data,
-    hypothesisId,
-    runId,
-    timestamp: Date.now()
-  };
-  try {
-    appendFileSync(LOG, JSON.stringify(payload) + "\n", "utf8");
-  } catch {
-  }
-  try {
-    void fetch(ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": SESSION
-      },
-      body: JSON.stringify(payload)
-    }).catch(() => {
-    });
-  } catch {
-  }
-}
-var LOG, ENDPOINT, SESSION;
-var init_debugSessionLog = __esm({
-  "server/debugSessionLog.ts"() {
-    LOG = resolve(
-      fileURLToPath(new URL(".", import.meta.url)),
-      "../debug-c3be18.log"
-    );
-    ENDPOINT = "http://127.0.0.1:7339/ingest/1502796b-1cc2-4fac-b379-bccddd17a74e";
-    SESSION = "c3be18";
-  }
-});
 
 // node_modules/viem/_esm/utils/data/isHex.js
 function isHex(value, { strict = true } = {}) {
@@ -5257,10 +5206,10 @@ var require_browser = __commonJS({
           text = canvas;
           canvas = void 0;
         }
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve, reject) {
           try {
             const data = QRCode3.create(text, opts);
-            resolve3(renderFunc(data, canvas, opts));
+            resolve(renderFunc(data, canvas, opts));
           } catch (e) {
             reject(e);
           }
@@ -5341,11 +5290,11 @@ var require_server = __commonJS({
     }
     function render(renderFunc, text, params) {
       if (!params.cb) {
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve, reject) {
           try {
             const data = QRCode3.create(text, params.opts);
             return renderFunc(data, params.opts, function(err, data2) {
-              return err ? reject(err) : resolve3(data2);
+              return err ? reject(err) : resolve(data2);
             });
           } catch (e) {
             reject(e);
@@ -5414,20 +5363,9 @@ import http2 from "node:http";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath as fileURLToPath3 } from "node:url";
+import { fileURLToPath } from "node:url";
 
-// server/api-common.ts
-import { appendFileSync as appendFileSync2 } from "node:fs";
-import { resolve as resolve2 } from "node:path";
-import { fileURLToPath as fileURLToPath2 } from "node:url";
-
-// server/lovense-node.ts
-import http from "node:http";
-import https from "node:https";
-import os from "node:os";
-var DEFAULT_TIMEOUT_MS = 5e3;
-var DISCOVER_TIMEOUT_MS = 450;
-var DISCOVER_CONCURRENCY = 40;
+// server/lovense/endpoints.ts
 function stripLocalIpLabel(raw) {
   return String(raw || "").trim().replace(/^Local\s*IP:\s*/i, "").replace(/\/GetToys\/?$/i, "").replace(/\/+$/, "");
 }
@@ -5530,8 +5468,19 @@ function candidateEndpointsRemote(raw) {
   add(host, port, httpsFlag);
   return out;
 }
+
+// server/lovense/http.ts
+import http from "node:http";
+import https from "node:https";
+
+// server/lovense/constants.ts
+var DEFAULT_TIMEOUT_MS = 5e3;
+var DISCOVER_TIMEOUT_MS = 450;
+var DISCOVER_CONCURRENCY = 40;
+
+// server/lovense/http.ts
 function requestJson(base, pathWithQuery, init = {}) {
-  return new Promise((resolve3, reject) => {
+  return new Promise((resolve, reject) => {
     const url = new URL(
       pathWithQuery.startsWith("/") ? pathWithQuery : `/${pathWithQuery}`,
       base.endsWith("/") ? base : `${base}/`
@@ -5575,7 +5524,7 @@ function requestJson(base, pathWithQuery, init = {}) {
           } catch {
           }
           finish(
-            () => resolve3({ status: res.statusCode || 0, data, text })
+            () => resolve({ status: res.statusCode || 0, data, text })
           );
         });
       }
@@ -5593,16 +5542,6 @@ function requestJson(base, pathWithQuery, init = {}) {
     req.end();
   });
 }
-function isPrivateIpv4(ip) {
-  const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (!m) return false;
-  const a = Number(m[1]);
-  const b = Number(m[2]);
-  if (a === 10) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  return false;
-}
 function looksLikeConnectPayload(data) {
   if (!data || typeof data !== "object") return false;
   const o = data;
@@ -5615,52 +5554,48 @@ function looksLikeConnectPayload(data) {
   if (o.toys != null && typeof o.toys === "object") return true;
   return false;
 }
-function lanConnectScanHosts() {
-  const nets = os.networkInterfaces();
-  const prefixes = [];
-  const own = [];
-  for (const addrs of Object.values(nets)) {
-    for (const a of addrs || []) {
-      const family = String(a.family);
-      if (family !== "IPv4" && family !== "4") continue;
-      if (a.internal) continue;
-      const ip = a.address;
-      if (ip.startsWith("169.254.")) continue;
-      if (!isPrivateIpv4(ip)) continue;
-      own.push(ip);
-      const parts = ip.split(".");
-      const prefix = `${parts[0]}.${parts[1]}.${parts[2]}`;
-      if (!prefixes.includes(prefix)) prefixes.push(prefix);
+function isPrivateIpv4(ip) {
+  const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if (a === 10) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  return false;
+}
+async function lovenseCommand(base, body) {
+  const payload = JSON.stringify({ apiVer: 1, ...body });
+  const res = await requestJson(base, "/command", {
+    method: "POST",
+    body: payload
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`POST /command HTTP ${res.status}: ${res.text.slice(0, 160)}`);
+  }
+  assertLovensePayload(res.data, "POST /command");
+  return res.data;
+}
+function assertLovensePayload(data, where) {
+  if (data == null || typeof data !== "object") return;
+  const o = data;
+  if (o.code == null && o.type == null && o.result == null) return;
+  const code = o.code != null ? Number(o.code) : null;
+  if (code != null && Number.isFinite(code) && code !== 200 && code !== 0) {
+    const detail = String(o.message || o.type || o.msg || "").trim() || `code ${code}`;
+    throw new Error(`Lovense ${where}: ${detail}`);
+  }
+  if (typeof o.type === "string") {
+    const t = o.type.toUpperCase();
+    if (t && t !== "OK" && t !== "SUCCESS" && !t.includes("OK")) {
+      if (/ERR|ERROR|FAIL|INVALID/.test(t)) {
+        throw new Error(`Lovense ${where}: ${o.type}`);
+      }
     }
   }
-  const hosts = [];
-  const seen = /* @__PURE__ */ new Set();
-  const add = (ip) => {
-    if (seen.has(ip)) return;
-    seen.add(ip);
-    hosts.push(ip);
-  };
-  for (const ip of own) add(ip);
-  for (const prefix of prefixes) add(`${prefix}.1`);
-  for (const prefix of prefixes.slice(0, 3)) {
-    for (let i = 1; i <= 254; i++) add(`${prefix}.${i}`);
-  }
-  return hosts;
 }
-async function pingConnectHttp(host, timeoutMs) {
-  const base = `http://${host}:20010`;
-  try {
-    const res = await requestJson(base, "/command", {
-      method: "POST",
-      body: JSON.stringify({ command: "GetToys", apiVer: 1 }),
-      timeoutMs
-    });
-    if (res.status < 200 || res.status >= 300) return false;
-    return looksLikeConnectPayload(res.data);
-  } catch {
-    return false;
-  }
-}
+
+// server/lovense/toys.ts
 var MULTI_MOTOR_HINT = /gemini|edge|flexer|gravity|gravstar|lapis|solace|diamo|dolce|exomoon|mission|gush|ridge|tenera|hyphy|vulse|ferri|osci|amaze|domi\s*2|lush\s*2|hush\s*2|max\s*2|clamp|clamps|nipple|panty|bloom|twin|dual|n0104/i;
 var KNOWN_KEYS = /* @__PURE__ */ new Set([
   "id",
@@ -5894,6 +5829,8 @@ function normalizeToys(raw) {
     };
   }).filter((t) => t != null);
 }
+
+// server/lovense/actions.ts
 function motorSelection(motorCount, mask) {
   const n = Math.max(1, Math.min(3, motorCount));
   if (!mask || !mask.length) return null;
@@ -6034,6 +5971,15 @@ function buildChannelAction(channel, level020, motorCount = 2) {
   }
   return `Vibrate:${level}`;
 }
+
+// server/lovense/discover.ts
+import os from "node:os";
+
+// server/lovense/session.ts
+async function getToys(base) {
+  const raw = await lovenseCommand(base, { command: "GetToys" });
+  return { raw, list: normalizeToys(raw) };
+}
 async function channelTestOnBase(base, channel, intensity020, durationSec, toys = [], toyId) {
   const level = Math.max(0, Math.min(20, Math.round(intensity020)));
   const t = lovenseTimeSec(
@@ -6111,141 +6057,6 @@ async function channelTestOnBase(base, channel, intensity020, durationSec, toys 
     toys: pool.map((x) => x.name || x.id)
   };
 }
-async function lovenseCommand(base, body) {
-  const payload = JSON.stringify({ apiVer: 1, ...body });
-  const res = await requestJson(base, "/command", {
-    method: "POST",
-    body: payload
-  });
-  if (res.status < 200 || res.status >= 300) {
-    throw new Error(`POST /command HTTP ${res.status}: ${res.text.slice(0, 160)}`);
-  }
-  assertLovensePayload(res.data, "POST /command");
-  return res.data;
-}
-function assertLovensePayload(data, where) {
-  if (data == null || typeof data !== "object") return;
-  const o = data;
-  if (o.code == null && o.type == null && o.result == null) return;
-  const code = o.code != null ? Number(o.code) : null;
-  if (code != null && Number.isFinite(code) && code !== 200 && code !== 0) {
-    const detail = String(o.message || o.type || o.msg || "").trim() || `code ${code}`;
-    throw new Error(`Lovense ${where}: ${detail}`);
-  }
-  if (typeof o.type === "string") {
-    const t = o.type.toUpperCase();
-    if (t && t !== "OK" && t !== "SUCCESS" && !t.includes("OK")) {
-      if (/ERR|ERROR|FAIL|INVALID/.test(t)) {
-        throw new Error(`Lovense ${where}: ${o.type}`);
-      }
-    }
-  }
-}
-async function getToys(base) {
-  const raw = await lovenseCommand(base, { command: "GetToys" });
-  return { raw, list: normalizeToys(raw) };
-}
-async function probeLocalIp(raw) {
-  const tried = [];
-  const errs = [];
-  for (const ep of candidateEndpoints(raw)) {
-    tried.push(ep.base);
-    try {
-      const { list } = await getToys(ep.base);
-      const online = list.filter((t) => t.connected);
-      const labels = (online.length ? online : list).map((t) => t.name);
-      return {
-        ok: true,
-        base: ep.base,
-        list,
-        tried,
-        detail: list.length === 0 ? `Connect reached @ ${ep.base} \xB7 no toys paired` : `ok @ ${ep.base} \xB7 ${online.length || list.length} toy(s): ${labels.join(", ")}`
-      };
-    } catch (e) {
-      errs.push(`${ep.base}: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  }
-  return {
-    ok: false,
-    tried,
-    error: errs.slice(0, 4).join(" | ") || "No Local IP to try \u2014 paste host like 192.168.1.20 or Connect Local IP"
-  };
-}
-async function probeLocalIpRemote(raw) {
-  const tried = [];
-  const errs = [];
-  let emptyHit = null;
-  for (const ep of candidateEndpointsRemote(raw)) {
-    tried.push(ep.base);
-    try {
-      const { list } = await getToys(ep.base);
-      if (!list.length) {
-        if (!emptyHit) emptyHit = { base: ep.base, list };
-        continue;
-      }
-      const online = list.filter((t) => t.connected);
-      const labels = (online.length ? online : list).map((t) => t.name);
-      return {
-        ok: true,
-        base: ep.base,
-        list,
-        tried,
-        detail: `ok @ ${ep.base} \xB7 ${online.length || list.length} toy(s): ${labels.join(", ")}`
-      };
-    } catch (e) {
-      errs.push(`${ep.base}: ${e instanceof Error ? e.message : String(e)}`);
-    }
-  }
-  if (emptyHit) {
-    return {
-      ok: true,
-      base: emptyHit.base,
-      list: emptyHit.list,
-      tried,
-      detail: `Remote reached @ ${emptyHit.base} \xB7 no toys paired`
-    };
-  }
-  return {
-    ok: false,
-    tried,
-    error: errs.slice(0, 4).join(" | ") || "No Local IP to try \u2014 paste Remote Game Mode Local IP (Enable LAN)"
-  };
-}
-async function discoverConnect() {
-  const hosts = lanConnectScanHosts();
-  if (!hosts.length) {
-    return {
-      ok: false,
-      scanned: 0,
-      error: "No Wi\u2011Fi/LAN on this PC \u2014 join the same network as Lovense Connect, then paste the Local IP it shows"
-    };
-  }
-  let found = null;
-  let scanned = 0;
-  for (let i = 0; i < hosts.length && !found; i += DISCOVER_CONCURRENCY) {
-    const batch = hosts.slice(i, i + DISCOVER_CONCURRENCY);
-    scanned += batch.length;
-    const hits = await Promise.all(
-      batch.map(
-        async (host) => await pingConnectHttp(host, DISCOVER_TIMEOUT_MS) ? host : null
-      )
-    );
-    found = hits.find((h) => Boolean(h)) || null;
-  }
-  if (!found) {
-    return {
-      ok: false,
-      scanned,
-      error: "No Lovense Connect on this Wi\u2011Fi. Open Connect on the phone or PC, then paste the Local IP it shows"
-    };
-  }
-  return {
-    ok: true,
-    localIp: found,
-    base: `http://${found}:20010`,
-    scanned
-  };
-}
 async function vibrateOnBase(base, intensity020, durationSec, toys = []) {
   const level = Math.max(0, Math.min(20, Math.round(intensity020)));
   const t = lovenseTimeSec(
@@ -6272,8 +6083,8 @@ async function vibrateOnBase(base, intensity020, durationSec, toys = []) {
     actionsUsed.add(action);
     const stopPrevious = toyId ? 0 : 1;
     try {
-      const { agentLog: agentLog2 } = await Promise.resolve().then(() => (init_debugSessionLog(), debugSessionLog_exports));
-      agentLog2(
+      const { agentLog } = await import("./debugSessionLog.ts");
+      agentLog(
         "lovense-node.ts:sendFunction",
         "bridge_function",
         {
@@ -6442,58 +6253,198 @@ async function stopOnBase(base, toys = []) {
   }
 }
 
-// server/api-common.ts
-var AGENT_DEBUG_LOG = resolve2(
-  fileURLToPath2(new URL(".", import.meta.url)),
-  "../debug-63e21f.log"
-);
-function handleAgentDebugPost(body) {
-  const payload = {
-    sessionId: "63e21f",
-    hypothesisId: body.hypothesisId || "",
-    location: String(body.location || ""),
-    message: String(body.message || ""),
-    data: body.data && typeof body.data === "object" ? body.data : {},
-    timestamp: Number(body.timestamp) || Date.now()
+// server/lovense/discover.ts
+function lanConnectScanHosts() {
+  const nets = os.networkInterfaces();
+  const prefixes = [];
+  const own = [];
+  for (const addrs of Object.values(nets)) {
+    for (const a of addrs || []) {
+      const family = String(a.family);
+      if (family !== "IPv4" && family !== "4") continue;
+      if (a.internal) continue;
+      const ip = a.address;
+      if (ip.startsWith("169.254.")) continue;
+      if (!isPrivateIpv4(ip)) continue;
+      own.push(ip);
+      const parts = ip.split(".");
+      const prefix = `${parts[0]}.${parts[1]}.${parts[2]}`;
+      if (!prefixes.includes(prefix)) prefixes.push(prefix);
+    }
+  }
+  const hosts = [];
+  const seen = /* @__PURE__ */ new Set();
+  const add = (ip) => {
+    if (seen.has(ip)) return;
+    seen.add(ip);
+    hosts.push(ip);
   };
+  for (const ip of own) add(ip);
+  for (const prefix of prefixes) add(`${prefix}.1`);
+  for (const prefix of prefixes.slice(0, 3)) {
+    for (let i = 1; i <= 254; i++) add(`${prefix}.${i}`);
+  }
+  return hosts;
+}
+async function pingConnectHttp(host, timeoutMs) {
+  const base = `http://${host}:20010`;
   try {
-    appendFileSync2(AGENT_DEBUG_LOG, JSON.stringify(payload) + "\n", "utf8");
+    const res = await requestJson(base, "/command", {
+      method: "POST",
+      body: JSON.stringify({ command: "GetToys", apiVer: 1 }),
+      timeoutMs
+    });
+    if (res.status < 200 || res.status >= 300) return false;
+    return looksLikeConnectPayload(res.data);
   } catch {
+    return false;
+  }
+}
+async function discoverConnect() {
+  const hosts = lanConnectScanHosts();
+  if (!hosts.length) {
+    return {
+      ok: false,
+      scanned: 0,
+      error: "No Wi\u2011Fi/LAN on this PC \u2014 join the same network as Lovense Connect, then paste the Local IP it shows"
+    };
+  }
+  let found = null;
+  let scanned = 0;
+  for (let i = 0; i < hosts.length && !found; i += DISCOVER_CONCURRENCY) {
+    const batch = hosts.slice(i, i + DISCOVER_CONCURRENCY);
+    scanned += batch.length;
+    const hits = await Promise.all(
+      batch.map(
+        async (host) => await pingConnectHttp(host, DISCOVER_TIMEOUT_MS) ? host : null
+      )
+    );
+    found = hits.find((h) => Boolean(h)) || null;
+  }
+  if (!found) {
+    return {
+      ok: false,
+      scanned,
+      error: "No Lovense Connect on this Wi\u2011Fi. Open Connect on the phone or PC, then paste the Local IP it shows"
+    };
+  }
+  return {
+    ok: true,
+    localIp: found,
+    base: `http://${found}:20010`,
+    scanned
+  };
+}
+async function probeLocalIp(raw) {
+  const tried = [];
+  const errs = [];
+  for (const ep of candidateEndpoints(raw)) {
+    tried.push(ep.base);
+    try {
+      const { list } = await getToys(ep.base);
+      const online = list.filter((t) => t.connected);
+      const labels = (online.length ? online : list).map((t) => t.name);
+      return {
+        ok: true,
+        base: ep.base,
+        list,
+        tried,
+        detail: list.length === 0 ? `Connect reached @ ${ep.base} \xB7 no toys paired` : `ok @ ${ep.base} \xB7 ${online.length || list.length} toy(s): ${labels.join(", ")}`
+      };
+    } catch (e) {
+      errs.push(`${ep.base}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  return {
+    ok: false,
+    tried,
+    error: errs.slice(0, 4).join(" | ") || "No Local IP to try \u2014 paste host like 192.168.1.20 or Connect Local IP"
+  };
+}
+async function probeLocalIpRemote(raw) {
+  const tried = [];
+  const errs = [];
+  let emptyHit = null;
+  for (const ep of candidateEndpointsRemote(raw)) {
+    tried.push(ep.base);
+    try {
+      const { list } = await getToys(ep.base);
+      if (!list.length) {
+        if (!emptyHit) emptyHit = { base: ep.base, list };
+        continue;
+      }
+      const online = list.filter((t) => t.connected);
+      const labels = (online.length ? online : list).map((t) => t.name);
+      return {
+        ok: true,
+        base: ep.base,
+        list,
+        tried,
+        detail: `ok @ ${ep.base} \xB7 ${online.length || list.length} toy(s): ${labels.join(", ")}`
+      };
+    } catch (e) {
+      errs.push(`${ep.base}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  if (emptyHit) {
+    return {
+      ok: true,
+      base: emptyHit.base,
+      list: emptyHit.list,
+      tried,
+      detail: `Remote reached @ ${emptyHit.base} \xB7 no toys paired`
+    };
+  }
+  return {
+    ok: false,
+    tried,
+    error: errs.slice(0, 4).join(" | ") || "No Local IP to try \u2014 paste Remote Game Mode Local IP (Enable LAN)"
+  };
+}
+
+// server/api-common.ts
+var LOOPBACK_ORIGIN = /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i;
+function applyLoopbackCors(req, res) {
+  const origin = String(req?.headers?.origin || "");
+  if (origin && LOOPBACK_ORIGIN.test(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
   }
 }
 function readBody(req) {
-  return new Promise((resolve3, reject) => {
+  return new Promise((resolve, reject) => {
     const chunks = [];
     req.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
-    req.on("end", () => resolve3(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });
 }
-function sendJson(res, status, body) {
+function sendJson(res, status, body, req) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  applyLoopbackCors(req, res);
   res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(body));
 }
-async function handleLovensePost(body, res) {
+async function handleLovensePost(body, res, req) {
   const op = String(body.op || "");
+  const reply = (status, payload) => sendJson(res, status, payload, req);
   if (op === "probe") {
     const localIp = String(body.localIp || body.host || "");
     const mode = String(body.mode || "").toLowerCase();
     const result = mode === "remote" ? await probeLocalIpRemote(localIp) : await probeLocalIp(localIp);
-    sendJson(res, result.ok ? 200 : 502, result);
+    reply(result.ok ? 200 : 502, result);
     return;
   }
   if (op === "discover") {
     const result = await discoverConnect();
-    sendJson(res, 200, result);
+    reply(200, result);
     return;
   }
   if (op === "vibrate") {
     const base = String(body.base || "");
     if (!base) {
-      sendJson(res, 400, { error: "base required (call probe first)" });
+      reply(400, { error: "base required (call probe first)" });
       return;
     }
     let intensity = Number(body.intensity);
@@ -6502,13 +6453,13 @@ async function handleLovensePost(body, res) {
     const durationSec = Number(body.durationSec) || 2;
     const toys = Array.isArray(body.toys) ? body.toys : [];
     const result = await vibrateOnBase(base, intensity, durationSec, toys);
-    sendJson(res, 200, result);
+    reply(200, result);
     return;
   }
   if (op === "channel") {
     const base = String(body.base || "");
     if (!base) {
-      sendJson(res, 400, { error: "base required (call probe first)" });
+      reply(400, { error: "base required (call probe first)" });
       return;
     }
     let intensity = Number(body.intensity);
@@ -6527,9 +6478,9 @@ async function handleLovensePost(body, res) {
         toys,
         toyId
       );
-      sendJson(res, 200, result);
+      reply(200, result);
     } catch (e) {
-      sendJson(res, 502, {
+      reply(502, {
         ok: false,
         error: e instanceof Error ? e.message : String(e)
       });
@@ -6539,32 +6490,32 @@ async function handleLovensePost(body, res) {
   if (op === "stop") {
     const base = String(body.base || "");
     if (!base) {
-      sendJson(res, 400, { error: "base required" });
+      reply(400, { error: "base required" });
       return;
     }
     const toys = Array.isArray(body.toys) ? body.toys : [];
     await stopOnBase(base, toys);
-    sendJson(res, 200, { ok: true });
+    reply(200, { ok: true });
     return;
   }
   if (op === "toys") {
     const base = String(body.base || "");
     if (!base) {
-      sendJson(res, 400, { error: "base required" });
+      reply(400, { error: "base required" });
       return;
     }
     try {
       const { list, raw } = await getToys(base);
-      sendJson(res, 200, { ok: true, list, raw });
+      reply(200, { ok: true, list, raw });
     } catch (e) {
-      sendJson(res, 502, {
+      reply(502, {
         ok: false,
         error: e instanceof Error ? e.message : String(e)
       });
     }
     return;
   }
-  sendJson(res, 400, {
+  reply(400, {
     error: "unknown op \u2014 use probe | discover | vibrate | channel | stop | toys"
   });
 }
@@ -6654,7 +6605,15 @@ function sanitizeLocalAppUrl(candidate, fallback = DEFAULT_APP_URL) {
 // src/version.ts
 var APP_NAME = "Just The Tip";
 var APP_VERSION = "2.0.29";
-var APP_LOGO = "/brand/just-the-tip-logo.png";
+function appLogoPath() {
+  try {
+    const base = import.meta.env?.BASE_URL || "/";
+    return `${base}brand/just-the-tip-logo.png`;
+  } catch {
+    return "/brand/just-the-tip-logo.png";
+  }
+}
+var APP_LOGO = appLogoPath();
 
 // server/tip-menu-store.ts
 var storedHtml = "";
@@ -6704,15 +6663,42 @@ function emptyTipMenuPage() {
 </html>`;
 }
 
-// src/overlay/templates.ts
-var SHELL = `.alert.theme-custom {
+// src/overlay/sanitizeCustomHtml.ts
+var BLOCKED_TAGS = /\b(?:script|iframe|object|embed|link|meta|base|form|input|button|textarea|select)\b/i;
+function sanitizeCustomHtml(raw) {
+  let s = String(raw || "");
+  s = s.replace(
+    /<\s*(script|iframe|object|embed|form)(\s[^>]*)?>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+    ""
+  );
+  s = s.replace(
+    /<\s*(script|iframe|object|embed|link|meta|base|form|input|button|textarea|select)(\s[^>]*)?\/?\s*>/gi,
+    ""
+  );
+  s = s.replace(/\son[a-z]+\s*=\s*(".*?"|'.*?'|[^\s>]+)/gi, "");
+  s = s.replace(
+    /\b(href|src|xlink:href)\s*=\s*(['"])\s*javascript:[^'"]*\2/gi,
+    "$1=$2#$2"
+  );
+  s = s.replace(/\b(href|src|xlink:href)\s*=\s*javascript:[^\s>]*/gi, "$1=#");
+  if (BLOCKED_TAGS.test(s) && /<\s*(?:script|iframe|object|embed)\b/i.test(s)) {
+    s = s.replace(/<\s*(?:script|iframe|object|embed)\b[^>]*>/gi, "");
+  }
+  return s;
+}
+
+// src/overlay/templates/shell.ts
+var TEMPLATE_SHELL = `.alert.theme-custom {
   padding: 0;
   border: none;
   background: transparent;
   box-shadow: none;
   max-width: min(32rem, 92vw);
 }`;
-var OVERLAY_TEMPLATES = [
+
+// src/overlay/templates/packsA.ts
+var SHELL = TEMPLATE_SHELL;
+var OVERLAY_TEMPLATES_A = [
   {
     id: "rose-window",
     name: "Rose window",
@@ -7220,7 +7206,12 @@ var OVERLAY_TEMPLATES = [
 }
 .t-tix-brand:empty::after { content: "ONE"; writing-mode: horizontal-tb; transform: none; }
 `
-  },
+  }
+];
+
+// src/overlay/templates/packsB.ts
+var SHELL2 = TEMPLATE_SHELL;
+var OVERLAY_TEMPLATES_B = [
   {
     id: "matrix-term",
     name: "Matrix term",
@@ -7234,7 +7225,7 @@ var OVERLAY_TEMPLATES = [
   <div class="t-mat-line"><span class="t-mat-k">note</span> {{subtitle}}</div>
   <div class="t-mat-line"><span class="t-mat-k">src</span> {{source}}</div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-mat {
   padding: .85rem 1rem;
   border: 1px solid #1a5c2a;
@@ -7275,7 +7266,7 @@ var OVERLAY_TEMPLATES = [
   <div class="t-arc-sub">{{subtitle}}</div>
   <div class="t-arc-eye">{{eyebrow}}</div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-arc {
   padding: 1rem 1.15rem;
   border: 4px solid #fff;
@@ -7335,7 +7326,7 @@ var OVERLAY_TEMPLATES = [
     <span class="t-pol-sub">{{subtitle}}</span>
   </div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-pol {
   width: min(18rem, 78vw);
   padding: .65rem .65rem 0;
@@ -7397,7 +7388,7 @@ var OVERLAY_TEMPLATES = [
   </div>
   <div class="t-rib-fold t-rib-fold-r" aria-hidden="true"></div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .alert.theme-custom { max-width: min(40rem, 92vw); }
 .t-rib {
   display: flex;
@@ -7457,7 +7448,7 @@ var OVERLAY_TEMPLATES = [
     <div class="t-es-sub">{{subtitle}}</div>
   </div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-es {
   display: flex;
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
@@ -7520,7 +7511,7 @@ var OVERLAY_TEMPLATES = [
   <div class="t-rx-row"><span>Source</span><span>{{source}}</span></div>
   <div class="t-rx-row"><span>Asset</span><span>{{amount}} {{symbol}}</span></div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-rx {
   width: min(22rem, 90vw);
   padding: .9rem 1rem;
@@ -7591,7 +7582,7 @@ var OVERLAY_TEMPLATES = [
     <div class="t-hrt-brand">{{brand}}</div>
   </div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-hrt {
   display: flex;
   align-items: center;
@@ -7657,7 +7648,7 @@ var OVERLAY_TEMPLATES = [
     <div class="t-mid-sub">{{subtitle}}</div>
   </div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-mid {
   display: flex;
   border-radius: 12px;
@@ -7710,7 +7701,7 @@ var OVERLAY_TEMPLATES = [
   <span class="t-min-title">{{title}}</span>
   <span class="t-min-sub">{{subtitle}}</span>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-min {
   display: inline-flex;
   flex-wrap: wrap;
@@ -7752,7 +7743,7 @@ var OVERLAY_TEMPLATES = [
   <div class="t-fire-title">{{title}}</div>
   <div class="t-fire-sub">{{subtitle}}</div>
 </div>`,
-    css: `${SHELL}
+    css: `${SHELL2}
 .t-fire {
   padding: 1.15rem 1.4rem 1.2rem;
   border-radius: 14px;
@@ -7796,6 +7787,12 @@ var OVERLAY_TEMPLATES = [
 .t-fire-sub:empty { display: none; }
 `
   }
+];
+
+// src/overlay/templates/index.ts
+var OVERLAY_TEMPLATES = [
+  ...OVERLAY_TEMPLATES_A,
+  ...OVERLAY_TEMPLATES_B
 ];
 var SAMPLE_CUSTOM_HTML = OVERLAY_TEMPLATES[0].html;
 var SAMPLE_CUSTOM_CSS = OVERLAY_TEMPLATES[0].css;
@@ -7849,7 +7846,7 @@ function normalizeOverlayStyle(raw) {
   if (!Number.isFinite(walletMin) || walletMin < 0) walletMin = legacyMin;
   let poolMin = Number(o.poolMinAmount);
   if (!Number.isFinite(poolMin) || poolMin < 0) poolMin = 0;
-  const customHtml = clipText(o.customHtml, MAX_HTML);
+  const customHtml = sanitizeCustomHtml(clipText(o.customHtml, MAX_HTML));
   const customCss = clipText(o.customCss, MAX_CSS);
   const hasCustomWindow = customHtml.trim().length > 0;
   let nextTheme = THEMES.has(theme) ? theme : defaultOverlayStyle.theme;
@@ -8762,6 +8759,7 @@ function overlayPageHtml() {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https: http:; connect-src 'self'; form-action 'none'" />
   <title>${APP_NAME} \xB7 Stream tip alert</title>
   <style id="base-css">
     html, body {
@@ -9233,16 +9231,9 @@ function overlayPageHtml() {
 </html>`;
 }
 
-// src/overlay/qrPageHtml.ts
-function overlayQrPageHtml() {
-  const brandFallback = JSON.stringify(APP_NAME);
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
-  <title>${APP_NAME} \xB7 Stream carousel</title>
+// src/overlay/qrPage/pageStyle.ts
+function overlayQrPageStyle() {
+  return `
   <style>
     html, body {
       margin: 0;
@@ -9862,7 +9853,12 @@ function overlayQrPageHtml() {
       max-width: 11.5rem;
     }
 
-  </style>
+  `;
+}
+
+// src/overlay/qrPage/pageBody.ts
+function overlayQrPageBody() {
+  return `
 </head>
 <body>
   <div id="stage" class="pos-bottom-right">
@@ -9872,6 +9868,12 @@ function overlayQrPageHtml() {
       <div class="foot"><img class="eco-mark" src="/brand/pulsechain-mark.svg" alt="" width="34" height="34" /><span class="foot-word">PulseChain</span></div>
     </div>
   </div>
+  `;
+}
+
+// src/overlay/qrPage/pageScript.ts
+function overlayQrPageScript(brandFallback) {
+  return `
   <script>
     const stage = document.getElementById('stage')
     const card = document.getElementById('card')
@@ -9891,8 +9893,17 @@ function overlayQrPageHtml() {
         .replace(/"/g, '&quot;')
     }
 
+    function safeBarsSvg(raw) {
+      var s = String(raw || '')
+      if (s.indexOf('<svg') !== 0) return ''
+      if (s.indexOf('</svg>') < 0) return ''
+      if (/<\\/?script\\b|on\\w+\\s*=|javascript:/i.test(s)) return ''
+      return s.slice(0, 8000)
+    }
+
     function offerVizHtml(row, tall) {
-      if (row && row.barsSvg && String(row.barsSvg).indexOf('<svg') === 0) return row.barsSvg
+      var safeSvg = row && row.barsSvg ? safeBarsSvg(row.barsSvg) : ''
+      if (safeSvg) return safeSvg
       var steps = (row && row.strengths) || []
       var hd = !!tall
       var w = hd ? 720 : 180
@@ -10452,7 +10463,24 @@ function overlayQrPageHtml() {
     }
     afterLoad(connect)
   </script>
-</body>
+  `;
+}
+
+// src/overlay/qrPage/index.ts
+function overlayQrPageHtml() {
+  const brandFallback = JSON.stringify(APP_NAME);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https: http:; connect-src 'self'; form-action 'none'" />
+  <title>${APP_NAME} \xB7 Stream carousel</title>
+${overlayQrPageStyle()}
+</head>
+${overlayQrPageBody()}
+${overlayQrPageScript(brandFallback)}
 </html>`;
 }
 
@@ -10701,6 +10729,7 @@ function overlayMenuPageHtml() {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https: http:; connect-src 'self'; form-action 'none'" />
   <title>${APP_NAME} \xB7 Tip menu overlay</title>
   <style>
     html, body {
@@ -11133,7 +11162,6 @@ function attachOverlaySse(res) {
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-store, no-cache");
   res.setHeader("Connection", "keep-alive");
-  res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("X-Accel-Buffering", "no");
   if (typeof res.flushHeaders === "function") {
     ;
@@ -11209,7 +11237,7 @@ data: ${JSON.stringify(last)}
 // server/host.ts
 var APP = APP_NAME;
 var VERSION = APP_VERSION;
-var __dirname = path.dirname(fileURLToPath3(import.meta.url));
+var __dirname = path.dirname(fileURLToPath(import.meta.url));
 var root = path.resolve(__dirname, "..");
 var HOST = "127.0.0.1";
 var PORT = 5193;
@@ -11356,7 +11384,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/tip") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11386,7 +11414,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/pulse") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11411,7 +11439,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/ladder") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11436,7 +11464,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/style") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11467,7 +11495,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/menu-style") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11498,7 +11526,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/focus") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11523,7 +11551,7 @@ async function startHost(opts = {}) {
     if (pathOnly === "/api/overlay/qr") {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11573,7 +11601,7 @@ async function startHost(opts = {}) {
     if (pathOnly.startsWith("/api/tip-menu")) {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11616,35 +11644,10 @@ async function startHost(opts = {}) {
       sendJson(res, 405, { error: "GET/PUT/POST only" });
       return;
     }
-    if (pathOnly === "/api/debug-log") {
-      if (method === "OPTIONS") {
-        res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-        res.setHeader("Access-Control-Allow-Headers", "content-type");
-        res.end();
-        return;
-      }
-      if (method !== "POST") {
-        sendJson(res, 405, { error: "POST only" });
-        return;
-      }
-      try {
-        const raw = await readBody(req);
-        const body = raw ? JSON.parse(raw) : {};
-        handleAgentDebugPost(body);
-        sendJson(res, 200, { ok: true });
-      } catch (e) {
-        sendJson(res, 500, {
-          error: e instanceof Error ? e.message : String(e)
-        });
-      }
-      return;
-    }
     if (pathOnly.startsWith("/api/lovense")) {
       if (method === "OPTIONS") {
         res.statusCode = 204;
-        res.setHeader("Access-Control-Allow-Origin", "*");
+        applyLoopbackCors(req, res);
         res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
         res.setHeader("Access-Control-Allow-Headers", "content-type");
         res.end();
@@ -11657,7 +11660,7 @@ async function startHost(opts = {}) {
       try {
         const raw = await readBody(req);
         const body = raw ? JSON.parse(raw) : {};
-        await handleLovensePost(body, res);
+        await handleLovensePost(body, res, req);
       } catch (e) {
         sendJson(res, 500, {
           error: e instanceof Error ? e.message : String(e)
@@ -11671,10 +11674,10 @@ async function startHost(opts = {}) {
     }
     sendJson(res, 404, { error: "not found" });
   });
-  const close = () => new Promise((resolve3, reject) => {
-    server.close((err) => err ? reject(err) : resolve3());
+  const close = () => new Promise((resolve, reject) => {
+    server.close((err) => err ? reject(err) : resolve());
   });
-  return await new Promise((resolve3, reject) => {
+  return await new Promise((resolve, reject) => {
     server.once("error", (err) => {
       if (err.code === "EADDRINUSE") {
         if (exitOnListenError) {
@@ -11686,7 +11689,7 @@ async function startHost(opts = {}) {
           console.error("");
           process.exit(1);
         }
-        resolve3({ url, alreadyRunning: true, close: async () => {
+        resolve({ url, alreadyRunning: true, close: async () => {
         } });
         return;
       }
@@ -11701,7 +11704,7 @@ async function startHost(opts = {}) {
       console.log(`  ${APP} v${VERSION}`);
       console.log(`  Open this only \u2192  ${url}`);
       console.log("");
-      resolve3({ url, alreadyRunning: false, close });
+      resolve({ url, alreadyRunning: false, close });
     });
   });
 }
@@ -11709,7 +11712,7 @@ function launchedAsCli() {
   const entry = process.argv[1];
   if (!entry) return false;
   try {
-    return path.normalize(path.resolve(entry)) === path.normalize(fileURLToPath3(import.meta.url));
+    return path.normalize(path.resolve(entry)) === path.normalize(fileURLToPath(import.meta.url));
   } catch {
     return false;
   }

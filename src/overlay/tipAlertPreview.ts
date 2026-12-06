@@ -14,6 +14,7 @@ import {
 import type { OverlayLadderRow } from './stage'
 import type { OverlayQrTheme } from './qrState'
 import { cohesiveMenuTheme } from './lookCohesion'
+import { sanitizeCustomHtml } from './sanitizeCustomHtml'
 
 export type TipAlertParts = {
   title: string
@@ -403,7 +404,7 @@ export function renderTipAlertMarkup(
   style: OverlayStyle,
   parts: TipAlertParts,
 ): { innerHtml: string; theme: string; size: string; position: string } {
-  const custom = String(style.customHtml || '').trim()
+  const custom = sanitizeCustomHtml(String(style.customHtml || '')).trim()
   const showEco = style.showEco !== false
   const innerHtml = custom
     ? fillTipAlertTemplate(custom, parts, showEco)

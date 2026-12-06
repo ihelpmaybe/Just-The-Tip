@@ -159,7 +159,7 @@ No tip wallet needed for pools-only. Enable **Watch pools**, tick pairs **On**, 
 - Cursor Simple Browser cannot do Web Bluetooth
 - Public RPC rate limits can delay pool suggest / first watch poll
 - `verify:release` smokes Vite, not `npm start`
-- Windows installer is unsigned unless you sign it yourself
+- Windows installer from `npm run dist:win` is **unsigned** unless you codesign it (SmartScreen may warn)
 
 ---
 

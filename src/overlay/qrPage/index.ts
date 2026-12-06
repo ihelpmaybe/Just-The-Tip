@@ -13,6 +13,7 @@ export function overlayQrPageHtml(): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https: http:; connect-src 'self'; form-action 'none'" />
   <title>${APP_NAME} · Stream carousel</title>
 ${overlayQrPageStyle()}
 </head>
