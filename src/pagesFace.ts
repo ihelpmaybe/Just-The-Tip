@@ -15,8 +15,8 @@ export function isPagesShowcase(): boolean {
 export const SHOWCASE_BANNER_HTML = `
   <div class="showcase-banner" role="status">
     <strong>Showcase peek</strong>
-    — look only. Do not treat GitHub Pages as a tip-to-buzz front end.
-    <a href="https://github.com/ihelpmaybe/Just-The-Tip">Clone / download</a>
-    → run <code>npm run desktop</code> or the Windows Setup on your PC to watch tips and buzz toys.
+    — look only. Tip-to-buzz runs on your PC, not on this page.
+    <a href="https://github.com/ihelpmaybe/Just-The-Tip/releases">Windows Setup</a>
+    (or clone the repo) → install locally → Start watching.
   </div>
 `
