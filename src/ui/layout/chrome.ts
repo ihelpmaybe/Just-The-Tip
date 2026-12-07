@@ -28,7 +28,7 @@ export function chromeHtml(): string {
               decoding="async"
             />
             <div class="brand-text">
-              <p class="brand visually-hidden">${APP_NAME}</p>
+              <h1 class="brand visually-hidden">${APP_NAME}</h1>
               <p class="brand-chain">
                 <span class="pls-dot" aria-hidden="true"></span>
                 PulseChain tip-to-buzz
