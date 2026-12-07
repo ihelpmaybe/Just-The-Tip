@@ -63,9 +63,9 @@
   },
   "dependencies": {
     "@pulsefans/domain": "file:./shared",
-    "buttplug": "5.0.1",
+    "buttplug": "5.0.2",
     "qrcode": "1.5.4",
-    "viem": "2.55.11"
+    "viem": "2.58.10"
   },
   "main": "desktop/main.mjs",
   "build": {
