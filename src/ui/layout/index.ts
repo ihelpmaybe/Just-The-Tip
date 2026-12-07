@@ -8,7 +8,13 @@ import { drawerHtml } from './drawer'
 /** Full app shell HTML (pages + drawer + footer). */
 export function appShellHtml(): string {
   return (
-    chromeHtml() + pageMainHtml() + pageLiveHtml()
-    + pageSettingsHtml() + pageMenuHtml() + drawerHtml()
+    chromeHtml() +
+    '<main id="app-main">' +
+    pageMainHtml() +
+    pageLiveHtml() +
+    pageSettingsHtml() +
+    pageMenuHtml() +
+    '</main>' +
+    drawerHtml()
   )
 }
