@@ -5,7 +5,7 @@ import { pageSettingsHtml } from './pageSettings'
 import { pageMenuHtml } from './pageMenu'
 import { drawerHtml } from './drawer'
 
-/** Full app shell HTML (pages + drawer + footer). */
+/** Full app shell HTML (pages + drawer + hub footer outside main). */
 export function appShellHtml(): string {
   return (
     chromeHtml() +
@@ -15,6 +15,7 @@ export function appShellHtml(): string {
     pageSettingsHtml() +
     pageMenuHtml() +
     '</main>' +
-    drawerHtml()
+    drawerHtml() +
+    '<div id="ihmb-footer" data-ihmb-site="just-the-tip"></div>'
   )
 }

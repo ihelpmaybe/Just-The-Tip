@@ -302,13 +302,12 @@ export function pageMenuHtml(): string {
           <span>${APP_NAME}</span>
           <span class="foot-sep">·</span>
           <img class="foot-mark" src="/brand/pulsechain-mark.svg" width="18" height="18" alt="" decoding="async" />
-          <a class="foot-pls" href="https://pulsechain.com" target="_blank" rel="noreferrer">PulseChain</a>
+          <a class="foot-pls" href="https://pulsechain.com" target="_blank" rel="noopener noreferrer">PulseChain</a>
         </p>
         <p>
           v${APP_VERSION} · local only · no private keys.
         </p>
       </div>
-      <div id="ihmb-footer" data-ihmb-site="just-the-tip"></div>
     </div>
 
   `
