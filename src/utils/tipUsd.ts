@@ -132,22 +132,45 @@ async function fetchSubgraphUsd(address: string): Promise<number | null> {
 
 async function fetchDexscreenerUsd(address: string): Promise<number | null> {
   try {
+    const want = address.toLowerCase()
     const res = await fetch(
       `https://api.dexscreener.com/latest/dex/tokens/${address}`,
       { signal: AbortSignal.timeout(8_000) },
     )
     if (!res.ok) return null
     const data = (await res.json()) as {
-      pairs?: Array<{ chainId?: string; priceUsd?: string }>
+      pairs?: Array<{
+        chainId?: string
+        priceUsd?: string
+        priceNative?: string
+        liquidity?: { usd?: number }
+        baseToken?: { address?: string }
+        quoteToken?: { address?: string }
+      }>
     }
-    const pairs = (data.pairs || []).filter(
-      (p) => String(p.chainId || '').toLowerCase() === 'pulsechain',
-    )
-    for (const p of pairs) {
-      const usd = Number(p.priceUsd)
-      if (Number.isFinite(usd) && usd > 0) return usd
+    let bestUsd: number | null = null
+    let bestLiq = -1
+    for (const p of data.pairs || []) {
+      if (String(p.chainId || '').toLowerCase() !== 'pulsechain') continue
+      const base = (p.baseToken?.address || '').toLowerCase()
+      const quote = (p.quoteToken?.address || '').toLowerCase()
+      const raw = Number(p.priceUsd)
+      if (!Number.isFinite(raw) || raw <= 0) continue
+      // DexScreener priceUsd is always the *base* token.
+      let usd: number | null = null
+      if (base === want) usd = raw
+      else if (quote === want) {
+        const native = Number(p.priceNative)
+        if (Number.isFinite(native) && native > 0) usd = raw / native
+      }
+      if (usd == null) continue
+      const liq = Number(p.liquidity?.usd) || 0
+      if (liq > bestLiq) {
+        bestLiq = liq
+        bestUsd = usd
+      }
     }
-    return null
+    return bestUsd
   } catch {
     return null
   }
