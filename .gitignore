@@ -52,3 +52,7 @@ desktop/host.cjs
 *.key
 credentials.json
 wallet.json
+
+__pycache__/
+*.pyc
+
