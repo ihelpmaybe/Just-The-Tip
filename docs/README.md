@@ -102,7 +102,9 @@ npm run verify:release
 
 That covers typecheck, ladder / wallets / EIP-681 / pools / overlay, production build, and Playwright smoke. It does **not** replace a real toy + real tip pass.
 
-Short URL alias (redirect only): [lovense-emu](https://github.com/ihelpmaybe/lovense-emu) → this live app. For a LAN Connect fake, see [`docs/lovense-emulator.md`](docs/lovense-emulator.md).
+Short URL alias (redirect only): [lovense-emu](https://ihelpmaybe.github.io/lovense-emu/) → this live app.
+That path is a hub redirect; the old `lovense-emu` repo was a stub only.
+For a LAN Connect fake, see [`docs/lovense-emulator.md`](docs/lovense-emulator.md).
 
 ---
 
